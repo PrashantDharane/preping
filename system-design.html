@@ -1,0 +1,1073 @@
+<title>System Design Course</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F6F5F1; --surface:#FFFFFF; --surface-2:#EDEBE4; --fg:#1D2530; --muted:#556170; --line:#DAD7CD;
+  --start:#4B3FA8; --lld:#0B6B6A; --hld:#244A8F; --practice:#9A4A12; --bank:#8A2D63; --pat:#3F6B1F;
+  --accent:var(--start);
+  --start-soft:#E7E4F7; --bank-soft:#F6E1EE; --pat-soft:#E3F0D3; --accent-soft:var(--start-soft); --lld-soft:#D9EFED; --hld-soft:#E0E8F8; --practice-soft:#F8E6D6;
+  --good:#17794A; --good-soft:#DCF2E6; --bad:#B3261E; --bad-soft:#FBE2DF; --warn-soft:#FBEBCD; --warn:#8A4B00;
+  --code-bg:#F0EEE7; --on-accent:#FFFFFF;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+    --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+    --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+    --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+    --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+  --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+  --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+  --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+  --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+}
+body[data-track="start"]{--accent:var(--start);--accent-soft:var(--start-soft)}
+body[data-track="lld"]{--accent:var(--lld);--accent-soft:var(--lld-soft)}
+body[data-track="hld"]{--accent:var(--hld);--accent-soft:var(--hld-soft)}
+body[data-track="practice"]{--accent:var(--practice);--accent-soft:var(--practice-soft)}
+body[data-track="bank"]{--accent:var(--bank);--accent-soft:var(--bank-soft)}
+body[data-track="patterns"]{--accent:var(--pat);--accent-soft:var(--pat-soft)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.75 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+p{margin:0}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-block:0 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:12px}
+.bar .where{flex:1;min-width:0;font:500 .85rem var(--font-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem}
+body[data-track="sysdesign"]{--accent:var(--hld);--accent-soft:var(--hld-soft)}
+.homelink{color:var(--accent);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 4px}
+.meter{height:4px;background:var(--surface-2)}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* lesson list */
+.list{display:none;padding:16px 0 8px}
+.list.open{display:block}
+.list h3{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.list a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--fg);font-size:.98rem}
+.list a:hover{background:var(--surface-2)}
+.list a[aria-current="page"]{background:var(--surface);border:1px solid var(--line)}
+.list .n{font:500 .8rem var(--font-mono);color:var(--muted)}
+.list .tick{font-size:.85rem;color:var(--good)}
+.list .min{font:400 .75rem var(--font-mono);color:var(--muted)}
+
+/* lesson */
+.lesson{padding-top:36px;display:flex;flex-direction:column;gap:28px}
+.kicker{font:600 .78rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lesson h1{font-size:clamp(1.9rem,5vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.promise{color:var(--muted);font-size:1.08rem;margin-top:10px}
+.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.label{font:600 .75rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sec h2{font-size:1.3rem;font-weight:600}
+.sec p+p{margin-top:2px}
+b,strong{font-weight:600}
+.box{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;background:var(--accent-soft)}
+.box.plain{background:var(--surface);border:1px solid var(--line)}
+.box.mistake{background:var(--bad-soft)}
+.box.mistake .label{color:var(--bad)}
+.box.remember{background:var(--warn-soft)}
+.box.remember .label{color:var(--warn)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 .85rem var(--font-mono);display:grid;place-items:center;margin-top:2px}
+ol.steps b{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+.two>div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;min-width:0}
+.two .h{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{font-size:1.05rem}
+.card .pic{color:var(--accent);font-weight:600;font-size:.95rem}
+.card .small{color:var(--muted);font-size:.93rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:400 .84rem/1.6 var(--font-mono);tab-size:2}
+.cap{font:500 .75rem var(--font-mono);color:var(--muted);margin-bottom:-4px}
+.cap.bad{color:var(--bad)} .cap.good{color:var(--good)}
+.cap.use{color:var(--accent);font-weight:600}
+pre.use{border-left:3px solid var(--accent)}
+.check{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.check .q{font-weight:600}
+.reveal{align-self:flex-start;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.ans{background:var(--good-soft);border-radius:10px;padding:12px 14px}
+.ans[hidden]{display:none}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.done-row{display:flex;align-items:center;gap:10px}
+.done-row input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* calculator + timer */
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.fields{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.85rem;color:var(--muted)}
+.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 1rem var(--font-mono)}
+.out{display:flex;flex-direction:column}
+.out div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.out span{color:var(--muted);font-size:.95rem}
+.out b{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.timer{font:500 clamp(2.6rem,9vw,3.6rem)/1 var(--font-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stage{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:500 .85rem var(--font-mono)}
+.stage[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+code{font:500 .86em var(--font-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre code{padding:0;background:none}
+
+/* diagrams */
+.diagram{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.diagram svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.diagram .dcap{font-size:.88rem;color:var(--muted);text-align:center}
+.dg-box{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.2}
+.dg-if{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-st{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-note{fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:4 3}
+.dg-sep{stroke:var(--muted);stroke-width:1;opacity:.6}
+.dg-t{font:600 12.5px var(--font-display);fill:var(--fg);text-anchor:middle}
+.dg-s{font:italic 400 10px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-m{font:400 10.5px var(--font-mono);fill:var(--fg)}
+.dg-n{font:400 10.5px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-e{stroke:var(--muted);stroke-width:1.4;fill:none}
+.dg-e.dash{stroke-dasharray:5 4}
+.dg-lb{fill:var(--surface)}
+.dg-l{font:500 10.5px var(--font-body);fill:var(--fg);text-anchor:middle}
+.mk-tri{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.mk-open{fill:none;stroke:var(--muted);stroke-width:1.4}
+.mk-fill{fill:var(--muted);stroke:none}
+/* question bank */
+details.q{border:1px solid var(--line);background:var(--surface);border-radius:14px}
+details.q+details.q{margin-top:10px}
+details.q>summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 1.05rem/1.3 var(--font-display)}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary::after{content:"+";font:500 1.3rem var(--font-mono);color:var(--accent);flex:none}
+details.q[open]>summary::after{content:"\2212"}
+details.q[open]>summary{border-bottom:1px solid var(--line)}
+.qleft{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.qbody{padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.qbody .where{font-size:.9rem;color:var(--muted)}
+.qsec{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qlist{margin:0;padding-left:20px}
+.qlist li+li{margin-top:6px}
+.links{display:flex;flex-direction:column;gap:8px}
+.links a{color:var(--accent);word-break:break-word}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+
+<div class="wrap">
+  <div class="bar">
+    <a class="homelink" href="index.html">Home</a>
+    <span class="where" id="where">Lesson 1</span>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="list">All lessons</button>
+  </div>
+  <div class="meter"><i id="meter"></i></div>
+  <nav class="list" id="list" aria-label="Lessons"></nav>
+  <main class="lesson" id="lesson"></main>
+</div>
+
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var KEY='sysdesign-v1';
+var done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+/* ================= CONTENT ================= */
+var L=[
+/* ---------- 1 ---------- */
+{id:`lesson-1`,track:`sysdesign`,trackName:`System Design`,title:`How system design rounds work, and the framework that always fits`,min:10,
+ promise:`Most people ramble or freeze. This lesson gives you a four-step framework that works for every HLD question.`,
+ blocks:[
+ {t:`plain`,h:`A system design round lasts 30 to 45 minutes. You are given an open-ended problem like "Design WhatsApp" or "Design a URL shortener". The interviewer is not looking for a perfect answer. They want to see <b>how you think</b>, how you break a vague problem into pieces, and whether you can talk about trade-offs.`},
+ {t:`analogy`,h:`Think of it like being an architect asked to design a house. Nobody expects you to draw every pipe. They want to see that you asked how many people will live there, chose a sensible layout, and explained why you put the kitchen where you did. The process matters more than the blueprint.`},
+ {t:`p`,h:`<h2>The four-step framework</h2>`},
+ {t:`steps`,items:[
+   [`Step 1: Clarify (3-5 minutes).`,` Ask questions. How many users? Read-heavy or write-heavy? What features are must-haves versus nice-to-haves? What is the expected latency? This shows you do not jump to code.`],
+   [`Step 2: Estimate (2-3 minutes).`,` Back-of-envelope math. Daily active users, requests per second, storage needed. This grounds your design in reality.`],
+   [`Step 3: High-level design (15-20 minutes).`,` Draw the main components: clients, load balancers, services, databases, caches, queues. Explain the data flow. Start simple, then iterate.`],
+   [`Step 4: Deep dive (10-15 minutes).`,` The interviewer picks one or two parts to go deeper. This is where you show expertise: database schema, caching strategy, handling failures, scaling bottlenecks.`]]},
+ {t:`remember`,h:`The framework is <b>Clarify → Estimate → Design → Deep-dive</b>. Say this out loud at the start: "I will start by clarifying requirements, do some quick math, sketch the high-level design, and then we can dive deep wherever you like." This tells the interviewer you have a plan.`},
+ {t:`p`,h:`<h2>Back-of-envelope numbers you should know</h2>`},
+ {t:`cards`,items:[
+   {h:`QPS rule of thumb`,b:`1 million daily users ≈ 12 requests/second (spread evenly). Peaks are 2-5x. So 10M DAU ≈ 120 RPS average, 600 RPS peak.`},
+   {h:`Storage`,b:`1 character = 1 byte. A tweet (280 chars) ≈ 300 bytes with metadata. 1 image ≈ 200 KB. 1 minute of video ≈ 10 MB. 1 TB = 1 trillion bytes ≈ 1 billion tweets.`},
+   {h:`Latency`,b:`Memory read: 100 ns. SSD read: 100 μs. Network round-trip same datacenter: 500 μs. Disk seek: 10 ms. Cross-country network: 50-100 ms. <b>Cache is 1000x faster than disk.</b>`},
+   {h:`Scaling milestones`,b:`Single machine: 10K connections. Need a load balancer: 100K+ users. Need database sharding: 10M+ rows or 100GB+ data. Need a CDN: serving static assets globally.`}]},
+ {t:`code`,cap:`Quick math example: estimate storage for a URL shortener`,code:`// 100M new URLs per month
+// Each URL record: short_url (7 bytes) + long_url (200 bytes avg) + created_at (8 bytes) ≈ 215 bytes
+// Monthly: 100M × 215 bytes = 21.5 GB/month
+// 5 years: 21.5 × 60 = 1.3 TB
+// Conclusion: fits on a single large database, but we may still shard for read performance`},
+ {t:`mistake`,h:`Do not skip the estimation step, even if the interviewer says "just assume". Doing the math shows you think about scale, and it guides your design decisions. A system serving 100 RPS is very different from one serving 100K RPS.`},
+ {t:`check`,q:`You are asked to design Instagram. What are the first three clarifying questions you would ask?`,a:`(1) What is the scale: how many daily active users, how many photos uploaded per day? (2) What features are in scope: just photo upload and feed, or also stories, DMs, search, recommendations? (3) What are the latency requirements: should the feed load in under 200ms? These questions narrow the problem from "build Instagram" to a specific, solvable design.`}
+]},
+
+/* ---------- 2 ---------- */
+{id:`lesson-2`,track:`sysdesign`,trackName:`System Design`,title:`Building blocks: the components you will use in every design`,min:12,
+ promise:`Every system design answer uses the same handful of building blocks. Know what each one does and when to reach for it.`,
+ blocks:[
+ {t:`p`,h:`<h2>The core building blocks</h2>`},
+ {t:`diagram`,cap:`The standard layers of a web-scale system. Almost every design uses some combination of these.`,d:{w:420,alt:`Client to CDN to Load Balancer to App Servers to Cache and Database and Queue`,nodes:[
+   {id:`cl`,t:`Clients`,x:6,y:6,w:80},
+   {id:`cdn`,t:`CDN`,s:`static assets`,x:6,y:76,w:80},
+   {id:`lb`,t:`Load Balancer`,x:110,y:6,w:100},
+   {id:`app`,t:`App Servers`,s:`stateless`,x:110,y:76,w:100},
+   {id:`cache`,t:`Cache`,s:`Redis/Memcached`,x:234,y:6,w:90},
+   {id:`db`,t:`Database`,s:`MySQL/Postgres`,x:234,y:76,w:90},
+   {id:`mq`,t:`Message Queue`,s:`Kafka/RabbitMQ`,x:344,y:36,w:80}],
+  edges:[{a:`cl`,b:`lb`},{a:`cl`,b:`cdn`},{a:`lb`,b:`app`},{a:`app`,b:`cache`},{a:`app`,b:`db`},{a:`app`,b:`mq`}]}},
+ {t:`cards`,items:[
+   {h:`Load Balancer`,b:`Distributes traffic across app servers. If one server dies, traffic goes to the others. Strategies: round-robin, least connections, IP hash (sticky sessions). Examples: Nginx, AWS ALB.`},
+   {h:`Application Servers`,b:`Run your business logic. <b>Keep them stateless</b> so any server can handle any request. Store sessions in Redis or the database, never in server memory.`},
+   {h:`Cache`,b:`Stores frequently-read data in memory. 1000x faster than a database read. Use for: user profiles, feed data, session data. Redis or Memcached. The hardest part is <b>cache invalidation</b>.`},
+   {h:`Database`,b:`SQL (MySQL, Postgres) for structured data with relationships and transactions. NoSQL (MongoDB, Cassandra, DynamoDB) for flexible schemas and horizontal scaling. Most systems use SQL unless they have a specific reason not to.`},
+   {h:`Message Queue`,b:`Decouples producers and consumers. Use when: processing can be async (sending emails, generating thumbnails), or when you need to absorb traffic spikes. Kafka for high-throughput event streaming, RabbitMQ for task queues.`},
+   {h:`CDN`,b:`Caches static files (images, JS, CSS) at edge servers close to users. Reduces latency for global users. Examples: CloudFront, Cloudflare.`}]},
+ {t:`p`,h:`<h2>Database choices: SQL vs NoSQL</h2>`},
+ {t:`two`,items:[
+   {h:`SQL (relational)`,b:`Use when: you need ACID transactions, your data has clear relationships (users → orders → items), you need complex queries with JOINs. Scaling: read replicas, then sharding. Examples: MySQL, PostgreSQL.`},
+   {h:`NoSQL`,b:`Use when: flexible or denormalized schema, massive write throughput, horizontal scaling is the priority, data is naturally key-value or document-shaped. Examples: MongoDB (documents), Cassandra (wide-column), Redis (key-value), DynamoDB.`}]},
+ {t:`plain`,h:`<b>Default to SQL unless you have a specific reason for NoSQL.</b> Most Indian product companies (Swiggy, Flipkart, Razorpay) use PostgreSQL or MySQL as the primary database, with Redis for caching and Kafka for event streaming.`},
+ {t:`p`,h:`<h2>Caching strategies</h2>`},
+ {t:`cards`,items:[
+   {h:`Cache-aside (lazy loading)`,b:`App checks cache first. Cache miss → read from DB → write to cache. Most common pattern. Risk: stale data until TTL expires.`},
+   {h:`Write-through`,b:`Every write goes to cache AND database. Cache is always fresh. But writes are slower (two writes per operation).`},
+   {h:`Write-behind`,b:`Write to cache immediately, then async write to database. Fast writes, but data can be lost if cache crashes before the DB write.`}]},
+ {t:`remember`,h:`For interviews, say "I will use cache-aside with a TTL of X minutes" unless the problem specifically needs write-through (like a leaderboard that must be instantly consistent).`},
+ {t:`check`,q:`When would you choose Kafka over RabbitMQ?`,a:`Kafka when: you need to replay messages, have multiple consumers reading the same events, need very high throughput (100K+ messages/sec), or are building an event-driven architecture where events are the source of truth. RabbitMQ when: you need traditional task queues with acknowledgement, routing by message type, or low-latency delivery of individual messages. In short: Kafka for event streaming, RabbitMQ for task distribution.`}
+]},
+
+/* ---------- 3 ---------- */
+{id:`lesson-3`,track:`sysdesign`,trackName:`System Design`,title:`Design a URL shortener (Bitly)`,min:15,
+ promise:`The classic first system design question. Simple enough to finish, complex enough to show depth.`,
+ blocks:[
+ {t:`p`,h:`<h2>Step 1: Clarify</h2>`},
+ {t:`plain`,h:`Questions to ask: How many URLs shortened per day? (Say 100M.) What is the length of the short URL? Do short URLs expire? Can users pick custom aliases? Do we need analytics (click count)?`},
+ {t:`p`,h:`<h2>Step 2: Estimate</h2>`},
+ {t:`code`,cap:`Back-of-envelope math`,code:`// Write: 100M new URLs/day = ~1200/sec
+// Read: assume 10:1 read-to-write ratio = 12,000 reads/sec
+// Storage per URL: short (7 chars) + long (200 chars avg) + metadata ≈ 300 bytes
+// 5 years: 100M/day × 365 × 5 × 300 bytes ≈ 55 TB
+// Short URL length: 62^7 (a-z, A-Z, 0-9) = 3.5 trillion combinations → more than enough`},
+ {t:`p`,h:`<h2>Step 3: High-level design</h2>`},
+ {t:`diagram`,cap:`The core flow: create a short URL, then redirect when someone visits it.`,d:{w:420,alt:`Client to API Gateway to URL Service to Database with Cache`,nodes:[
+   {id:`cl`,t:`Client`,x:6,y:30,w:60},
+   {id:`gw`,t:`API Gateway`,s:`rate limit`,x:86,y:24,w:90},
+   {id:`svc`,t:`URL Service`,x:196,y:24,w:90,m:[`create()`,`redirect()`]},
+   {id:`cache`,t:`Cache`,s:`Redis`,x:308,y:6,w:80},
+   {id:`db`,t:`Database`,x:308,y:76,w:80}],
+  edges:[{a:`cl`,b:`gw`},{a:`gw`,b:`svc`},{a:`svc`,b:`cache`},{a:`svc`,b:`db`}]}},
+ {t:`steps`,items:[
+   [`Create (POST /shorten).`,` Client sends a long URL. Service generates a unique 7-character key, stores the mapping in the database, and returns the short URL.`],
+   [`Redirect (GET /:shortUrl).`,` Service looks up the short URL in the cache (then database if cache miss). Returns a 301 (permanent) or 302 (temporary) redirect to the long URL.`],
+   [`301 vs 302.`,` 301 means the browser caches the redirect and never asks your server again. Good for reducing load, bad for analytics. 302 means every click goes through your server. <b>Use 302 if you need click analytics.</b>`]]},
+ {t:`p`,h:`<h2>Step 4: Deep dive — Key generation</h2>`},
+ {t:`two`,items:[
+   {h:`Approach 1: Hash + truncate`,b:`MD5 or SHA-256 the long URL, take the first 7 characters (Base62). Problem: collisions. Fix: check the database; if the key exists, append a counter and rehash.`},
+   {h:`Approach 2: Counter + Base62`,b:`Use a global counter (or range-based counters). Convert the number to Base62. No collisions ever. But the counter is a single point of failure. Fix: pre-assign ranges to each server (server 1 gets 1-1M, server 2 gets 1M-2M).`}]},
+ {t:`code`,cap:`Base62 encoding in Java`,code:`class Base62 {
+    private static final String CHARS =
+        "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    static String encode(long num) {
+        StringBuilder sb = new StringBuilder();
+        while (num > 0) {
+            sb.append(CHARS.charAt((int)(num % 62)));
+            num /= 62;
+        }
+        return sb.reverse().toString();
+    }
+    // encode(1000000) → "4c92"   encode(999999999) → "15FTGf"
+}`},
+ {t:`plain`,h:`<b>Which approach to recommend:</b> Counter + Base62 is simpler and collision-free. Use a distributed counter service like ZooKeeper or Snowflake ID generator. Mention that you can pre-generate keys in a "key generation service" and hand them out — this removes the counter bottleneck entirely.`},
+ {t:`p`,h:`<h2>Scaling and trade-offs</h2>`},
+ {t:`cards`,items:[
+   {h:`Database`,b:`Start with a single PostgreSQL. At scale, shard by the first character of the short URL (hash-based). Read replicas handle the 10:1 read ratio.`},
+   {h:`Cache`,b:`Cache-aside with Redis. Hot URLs (the top 20% that get 80% of traffic) stay in cache. TTL of 24 hours. This handles most reads without hitting the database.`},
+   {h:`Rate limiting`,b:`Limit URL creation per user (e.g. 100/hour) to prevent abuse. Use API key or IP-based rate limiting at the gateway.`},
+   {h:`Analytics`,b:`If needed, write click events to Kafka. A consumer aggregates counts asynchronously. Never count clicks synchronously in the redirect path.`}]},
+ {t:`check`,q:`If you use a hash-based approach, how do you handle collisions?`,a:`Check the database before inserting. If the key already exists and maps to a different long URL, append a predefined salt or counter to the original URL and rehash. Keep doing this until you get an unused key. In practice, with 7 characters of Base62 (3.5 trillion combinations) and 100M URLs, the collision probability is very low. You can also use a Bloom filter for fast "probably not in the database" checks before hitting the database.`}
+]},
+
+/* ---------- 4 ---------- */
+{id:`lesson-4`,track:`sysdesign`,trackName:`System Design`,title:`Design a chat application (WhatsApp)`,min:15,
+ promise:`Real-time messaging is a favourite question. It tests your knowledge of WebSockets, message ordering and delivery guarantees.`,
+ blocks:[
+ {t:`p`,h:`<h2>Step 1: Clarify</h2>`},
+ {t:`plain`,h:`Scope it down: one-to-one messaging, group chats (up to 256 members), online/offline status, message delivery receipts (sent, delivered, read). NOT video/audio calls, NOT stories, NOT payments. Scale: 500M daily active users, 50 billion messages per day.`},
+ {t:`p`,h:`<h2>Step 2: Estimate</h2>`},
+ {t:`code`,cap:`Quick math`,code:`// 50B messages/day = ~600K messages/sec
+// Average message: 100 bytes text + 200 bytes metadata = 300 bytes
+// Daily storage: 50B × 300 bytes = 15 TB/day
+// 5 years: 15 TB × 365 × 5 ≈ 27 PB — this is massive, needs sharding`},
+ {t:`p`,h:`<h2>Step 3: High-level design</h2>`},
+ {t:`diagram`,cap:`The core architecture: clients connect via WebSockets, messages route through a chat service.`,d:{w:420,alt:`Client WebSocket to Chat Server to Message Queue to Storage`,nodes:[
+   {id:`c1`,t:`Sender`,x:6,y:6,w:70},
+   {id:`ws`,t:`WebSocket Servers`,s:`stateful connections`,x:100,y:6,w:120},
+   {id:`rt`,t:`Routing Service`,x:100,y:82,w:120,m:[`user→server map`]},
+   {id:`mq`,t:`Kafka`,s:`message queue`,x:244,y:6,w:80},
+   {id:`db`,t:`Message Store`,s:`Cassandra`,x:244,y:82,w:90},
+   {id:`c2`,t:`Receiver`,x:354,y:6,w:70}],
+  edges:[{a:`c1`,b:`ws`},{a:`ws`,b:`rt`},{a:`ws`,b:`mq`},{a:`mq`,b:`c2`,l:`push`},{a:`mq`,b:`db`,l:`persist`}]}},
+ {t:`steps`,items:[
+   [`Connection.`,` Each client opens a WebSocket connection to a chat server. The routing service tracks which user is on which server (stored in Redis). When a user disconnects, their server updates the routing table.`],
+   [`Sending a message.`,` Sender → WebSocket server → check routing table for receiver → if receiver is online, push directly through their WebSocket server → also persist to Cassandra.`],
+   [`Receiver is offline.`,` Message goes to Kafka → stored in Cassandra → when receiver comes online, pull undelivered messages from the database (fan-out on read).`],
+   [`Group messages.`,` Sender sends one message → Chat service looks up group members → fans out to each member's WebSocket server. For small groups (< 256) this fan-out is acceptable.`]]},
+ {t:`p`,h:`<h2>Deep dive: message ordering</h2>`},
+ {t:`plain`,h:`Messages between two users must be ordered. Use a <b>per-conversation sequence number</b>. Each message gets an incrementing ID within that conversation. The client sorts by this ID. Do not use wall-clock timestamps — clocks drift across servers.`},
+ {t:`two`,items:[
+   {h:`Delivery receipts`,b:`<b>Sent:</b> Server acks the WebSocket send. <b>Delivered:</b> Receiver's device acks receipt. <b>Read:</b> Receiver opens the conversation. Each is a small message back to the sender through the same WebSocket path.`},
+   {h:`Online status`,b:`Heartbeat every 30 seconds over WebSocket. If no heartbeat for 60 seconds, mark offline. Store last-seen timestamp in Redis. Showing status to 500 friends on every heartbeat is expensive — batch and throttle updates.`}]},
+ {t:`p`,h:`<h2>Why Cassandra for message storage?</h2>`},
+ {t:`plain`,h:`Messages are write-heavy (600K/sec) and rarely updated. Access pattern: "get all messages in conversation X after message ID Y" — a range query on a sorted partition. Cassandra handles this well: partition key = conversation_id, clustering key = message_id (ascending). Each partition holds one conversation's messages in order.`},
+ {t:`code`,cap:`Cassandra table design`,code:`CREATE TABLE messages (
+    conversation_id UUID,
+    message_id      BIGINT,         -- incrementing per conversation
+    sender_id       UUID,
+    content         TEXT,
+    sent_at         TIMESTAMP,
+    PRIMARY KEY (conversation_id, message_id)
+) WITH CLUSTERING ORDER BY (message_id ASC);
+
+-- Query: get messages after a point (pagination)
+SELECT * FROM messages
+WHERE conversation_id = ? AND message_id > ?
+LIMIT 50;`},
+ {t:`mistake`,h:`Do not store messages in a SQL database with a global auto-increment ID. At 600K writes/sec you will hit write bottlenecks fast. And a single auto-increment counter is a contention point. Per-conversation counters in Cassandra avoid both problems.`},
+ {t:`check`,q:`How would you handle message delivery when a user has multiple devices (phone + laptop)?`,a:`Each device maintains its own WebSocket connection. The routing service maps one user to multiple server connections. When a message arrives, fan out to all of the user's devices. Each device tracks its own "last read message ID" so syncing is per-device. When a new device comes online, it pulls messages from the database starting from its last-synced ID.`}
+]},
+
+/* ---------- 5 ---------- */
+{id:`lesson-5`,track:`sysdesign`,trackName:`System Design`,title:`Design a notification system`,min:14,
+ promise:`Notifications sound simple but have tricky parts: multiple channels, rate limiting, priorities and retries. A common question at Swiggy, Zomato and Flipkart.`,
+ blocks:[
+ {t:`p`,h:`<h2>Step 1: Clarify</h2>`},
+ {t:`plain`,h:`Types: push notifications (mobile), SMS, email, in-app. Scale: 10M notifications per day. Requirements: near-real-time delivery, retry on failure, rate limiting (don't spam users), user preferences (opt-out per channel), priority levels (OTP is urgent, promotional is not).`},
+ {t:`p`,h:`<h2>High-level design</h2>`},
+ {t:`diagram`,cap:`Event-driven architecture with priority queues per channel.`,d:{w:420,alt:`Services produce events, routed through queues to channel-specific workers`,nodes:[
+   {id:`src`,t:`Event Sources`,s:`order, payment, promo`,x:6,y:24,w:100},
+   {id:`ns`,t:`Notification Service`,x:126,y:24,w:110,m:[`template`,`preferences`,`rate limit`]},
+   {id:`hq`,t:`High Priority Q`,x:260,y:6,w:90},
+   {id:`lq`,t:`Low Priority Q`,x:260,y:66,w:90},
+   {id:`wk`,t:`Workers`,s:`per channel`,x:370,y:30,w:60}],
+  edges:[{a:`src`,b:`ns`},{a:`ns`,b:`hq`},{a:`ns`,b:`lq`},{a:`hq`,b:`wk`},{a:`lq`,b:`wk`}]}},
+ {t:`steps`,items:[
+   [`Event arrives.`,` Order service says "order delivered" → Notification service receives the event.`],
+   [`Template + preferences.`,` Service picks the right template ("Your order #123 has been delivered"), checks user preferences (does the user want push? email? both?), and applies rate limiting.`],
+   [`Queue by priority.`,` OTP and payment alerts → high-priority queue (processed first). Promotions → low-priority queue. This ensures an OTP is not stuck behind 100K promotional emails.`],
+   [`Workers deliver.`,` Channel-specific workers pick from queues. Push worker calls APNs/FCM. Email worker calls SES/SendGrid. SMS worker calls Twilio. Each worker handles retries independently.`],
+   [`Track delivery.`,` Store delivery status (queued → sent → delivered → failed) in a database. Failed messages get retried with exponential backoff (1s, 2s, 4s, 8s, up to a max).`]]},
+ {t:`p`,h:`<h2>Deep dive: rate limiting</h2>`},
+ {t:`plain`,h:`Without rate limiting, a runaway service could send 1M push notifications in a minute. Rules: (1) Max N notifications per user per hour per channel. (2) No promotional notifications between 9 PM and 9 AM. (3) Aggregate: "5 items added to cart" instead of 5 separate notifications.`},
+ {t:`code`,cap:`Rate limiting with Redis (sliding window)`,code:`// Key: rate:{userId}:{channel}:{hourBucket}
+// Increment on each notification, check before sending
+
+String key = "rate:" + userId + ":push:" + currentHour();
+long count = redis.incr(key);
+redis.expire(key, 3600);  // auto-cleanup after 1 hour
+
+if (count > MAX_PER_HOUR) {
+    // drop or delay this notification
+    log.warn("Rate limit hit for user {}", userId);
+    return;
+}`},
+ {t:`two`,items:[
+   {h:`Idempotency`,b:`If a worker crashes after sending but before acking the queue, the message is redelivered. The worker must be idempotent: use a unique notification ID and check "have I sent this already?" before sending. Store sent IDs in Redis with a short TTL.`},
+   {h:`User preferences`,b:`Store in a database: user_id, channel, enabled, quiet_hours. Cache aggressively in Redis. The notification service checks this before enqueueing. Let users unsubscribe per notification type, not just per channel.`}]},
+ {t:`mistake`,h:`Sending notifications synchronously in the request path. If the push provider is slow, your API response is slow. Always enqueue and return immediately. The user does not need to wait for a notification to be delivered.`},
+ {t:`check`,q:`How do you handle a scenario where APNs (Apple Push Notification service) is down for 30 minutes?`,a:`The push worker retries with exponential backoff. After N retries, move the message to a dead-letter queue (DLQ). A separate process monitors the DLQ and retries when APNs is back. Set a maximum retry window (e.g. 24 hours for non-urgent, 1 hour for OTPs). Also: have a circuit breaker. After consecutive failures, stop calling APNs for a cooldown period to avoid overwhelming it when it recovers.`}
+]},
+
+/* ---------- 6 ---------- */
+{id:`lesson-6`,track:`sysdesign`,trackName:`System Design`,title:`Design a rate limiter`,min:12,
+ promise:`Comes up as a standalone question and as a component inside every other design. Know the algorithms cold.`,
+ blocks:[
+ {t:`p`,h:`<h2>Why rate limiting?</h2>`},
+ {t:`plain`,h:`Prevent abuse (DDoS, brute-force login), control costs (limit API calls per customer), and protect downstream services from being overwhelmed. Every API gateway has one.`},
+ {t:`p`,h:`<h2>The four algorithms</h2>`},
+ {t:`cards`,items:[
+   {h:`Token bucket`,b:`A bucket holds N tokens. Each request takes one token. Tokens refill at a fixed rate. If the bucket is empty, the request is rejected. <b>Most commonly used</b> (AWS API Gateway, Stripe). Allows short bursts up to the bucket size.`},
+   {h:`Leaky bucket`,b:`Requests enter a queue (the bucket). Requests are processed at a fixed rate. If the queue is full, new requests are dropped. Smooth output rate, no bursts. Used when you need a constant processing rate.`},
+   {h:`Fixed window counter`,b:`Count requests in fixed time windows (e.g. each minute). Reject if the count exceeds the limit. Simple but has a boundary problem: a user can send 2× the limit by timing requests at the edge of two windows.`},
+   {h:`Sliding window log`,b:`Keep a timestamp log of each request. Count timestamps in the past window. Accurate but memory-heavy: storing every timestamp for every user is expensive at scale.`}]},
+ {t:`diagram`,cap:`Token bucket: tokens refill steadily, each request takes one, bursts drain the bucket fast.`,d:{w:380,alt:`Token bucket with refill rate and burst capacity`,nodes:[
+   {id:`ref`,t:`Refill`,s:`10 tokens/sec`,x:6,y:30,w:90},
+   {id:`bk`,t:`Bucket`,s:`capacity: 50`,x:120,y:24,w:90,m:[`tokens: 42`]},
+   {id:`req`,t:`Requests`,x:234,y:12,w:70},
+   {id:`ok`,t:`Allowed`,x:324,y:6,w:60},
+   {id:`no`,t:`Rejected`,s:`429 Too Many`,x:324,y:66,w:60}],
+  edges:[{a:`ref`,b:`bk`},{a:`bk`,b:`req`},{a:`req`,b:`ok`,l:`has token`},{a:`req`,b:`no`,l:`empty`}]}},
+ {t:`code`,cap:`Token bucket in Java (simplified)`,code:`class TokenBucket {
+    private final int maxTokens;
+    private final double refillRate; // tokens per second
+    private double tokens;
+    private long lastRefill;
+
+    TokenBucket(int maxTokens, double refillRate) {
+        this.maxTokens = maxTokens;
+        this.refillRate = refillRate;
+        this.tokens = maxTokens;
+        this.lastRefill = System.nanoTime();
+    }
+
+    synchronized boolean tryConsume() {
+        refill();
+        if (tokens >= 1) {
+            tokens -= 1;
+            return true;  // allowed
+        }
+        return false;     // rejected → return 429
+    }
+
+    private void refill() {
+        long now = System.nanoTime();
+        double elapsed = (now - lastRefill) / 1_000_000_000.0;
+        tokens = Math.min(maxTokens, tokens + elapsed * refillRate);
+        lastRefill = now;
+    }
+}`},
+ {t:`p`,h:`<h2>Distributed rate limiting</h2>`},
+ {t:`plain`,h:`On a single server, the token bucket above works. But with 10 app servers behind a load balancer, each server has its own counter. A user hitting different servers gets 10× the limit. Solution: use <b>Redis</b> as the central counter.`},
+ {t:`code`,cap:`Redis-based sliding window (Lua script for atomicity)`,code:`-- KEYS[1] = rate limit key (e.g., "ratelimit:user123")
+-- ARGV[1] = current timestamp in ms
+-- ARGV[2] = window size in ms (e.g., 60000 for 1 minute)
+-- ARGV[3] = max requests
+
+local key = KEYS[1]
+local now = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+local limit = tonumber(ARGV[3])
+
+-- Remove timestamps outside the window
+redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+
+-- Count requests in current window
+local count = redis.call('ZCARD', key)
+
+if count < limit then
+    redis.call('ZADD', key, now, now .. math.random())
+    redis.call('EXPIRE', key, window / 1000)
+    return 1   -- allowed
+end
+return 0       -- rejected`},
+ {t:`remember`,h:`For the interview, recommend <b>token bucket with Redis</b>. It is simple, battle-tested, allows bursts, and works distributed. Mention that you would return a <code>429 Too Many Requests</code> response with a <code>Retry-After</code> header.`},
+ {t:`check`,q:`Where should the rate limiter sit: at the application level or at the API gateway?`,a:`At the API gateway for global rate limiting (per IP, per API key). This catches abuse before it reaches your app servers. At the application level for business-specific rules (e.g. "user X can only create 5 orders per hour"). Most systems use both: the gateway handles broad throttling, the app handles fine-grained limits.`}
+]},
+
+/* ---------- 7 ---------- */
+{id:`lesson-7`,track:`sysdesign`,trackName:`System Design`,title:`Design a news feed (Instagram / Twitter)`,min:15,
+ promise:`The feed question tests fan-out strategies, caching and ranking. A favourite at Flipkart, CRED and social-media-adjacent companies.`,
+ blocks:[
+ {t:`p`,h:`<h2>Step 1: Clarify</h2>`},
+ {t:`plain`,h:`Features: a user follows other users. The feed shows recent posts from followed users, ordered by time (or ranked). Users can post text + images. Scale: 300M DAU, average user follows 200 people, 1M new posts per day.`},
+ {t:`p`,h:`<h2>The core problem: fan-out</h2>`},
+ {t:`plain`,h:`When user A posts something, how do all of A's followers see it in their feed? There are two approaches, and knowing when to use which is what the interviewer wants to hear.`},
+ {t:`two`,items:[
+   {h:`Fan-out on write (push)`,b:`When A posts, immediately write the post ID into every follower's feed cache. <b>Pros:</b> reading a feed is instant (just read the pre-built list). <b>Cons:</b> a celebrity with 10M followers causes 10M writes. Wasteful if many followers never check their feed.`},
+   {h:`Fan-out on read (pull)`,b:`When a user opens their feed, fetch posts from all followed users on the spot. <b>Pros:</b> no wasted writes. <b>Cons:</b> reading is slow (querying 200 users' posts and merging them). Bad for latency.`}]},
+ {t:`remember`,h:`The winning answer is <b>hybrid</b>. Use fan-out on write for normal users (pre-build their followers' feeds). For celebrities (> 10K followers), use fan-out on read: when you open your feed, merge the pre-built feed with fresh posts from celebrities you follow. This is what Twitter actually does.`},
+ {t:`diagram`,cap:`Hybrid fan-out: normal posts are pushed, celebrity posts are pulled at read time.`,d:{w:420,alt:`Post service fans out to follower feeds and celebrity posts are merged at read time`,nodes:[
+   {id:`post`,t:`New Post`,x:6,y:30,w:80},
+   {id:`fan`,t:`Fan-out Service`,x:110,y:24,w:100,m:[`check follower count`,`push if < 10K`]},
+   {id:`fc`,t:`Feed Cache`,s:`Redis sorted sets`,x:234,y:6,w:100},
+   {id:`cp`,t:`Celebrity Posts`,s:`pull at read time`,x:234,y:82,w:100},
+   {id:`rd`,t:`Read: merge`,x:358,y:36,w:60}],
+  edges:[{a:`post`,b:`fan`},{a:`fan`,b:`fc`,l:`push`},{a:`fan`,b:`cp`,l:`store`},{a:`fc`,b:`rd`},{a:`cp`,b:`rd`}]}},
+ {t:`p`,h:`<h2>Feed storage</h2>`},
+ {t:`code`,cap:`Redis sorted set for each user's feed`,code:`// Each user's feed is a sorted set in Redis
+// Score = timestamp (or ranking score)
+// Value = post ID
+
+// Fan-out: add post to each follower's feed
+ZADD feed:{followerId} {timestamp} {postId}
+
+// Keep only the latest 1000 posts per feed
+ZREMRANGEBYRANK feed:{followerId} 0 -1001
+
+// Read feed: get the top 20 posts
+ZREVRANGE feed:{userId} 0 19`},
+ {t:`p`,h:`<h2>Deep dive: ranking</h2>`},
+ {t:`plain`,h:`A simple feed sorts by time. A ranked feed scores each post: recency + engagement (likes, comments) + relevance (ML model). For the interview, mention that ranking is a separate ML service. Posts are scored asynchronously and the feed is re-ordered by score instead of timestamp.`},
+ {t:`cards`,items:[
+   {h:`Image storage`,b:`Store images in an object store (S3). Store only the URL in the post record. Use a CDN for serving. Generate thumbnails asynchronously when the image is uploaded.`},
+   {h:`Pagination`,b:`Use cursor-based pagination (last post ID) instead of offset. Offset breaks when new posts are inserted: the user sees duplicates or misses posts.`},
+   {h:`Caching`,b:`Cache the feed (Redis sorted set), user profiles, and post objects. Invalidate the feed cache on new posts (the fan-out does this). Cache post objects with a TTL.`}]},
+ {t:`check`,q:`A user follows 500 accounts and opens the app. How does the feed load in under 200ms?`,a:`The feed is pre-built in Redis (fan-out on write). Reading is a single ZREVRANGE call — O(log N + K) where K is the page size (20). That takes < 1ms. Then fetch the post objects (also cached in Redis) in a batch MGET call. Merge in any celebrity posts (another Redis call). Total: 2-3 Redis calls, all in < 10ms. The 200ms budget is mostly spent on network latency and image loading on the client.`}
+]},
+
+/* ---------- 8 ---------- */
+{id:`lesson-8`,track:`sysdesign`,trackName:`System Design`,title:`Design a payment system (Razorpay)`,min:15,
+ promise:`Payments require exactly-once processing, idempotency and careful failure handling. A must-know for Razorpay, PhonePe and fintech interviews.`,
+ blocks:[
+ {t:`p`,h:`<h2>Step 1: Clarify</h2>`},
+ {t:`plain`,h:`A user buys something → our system charges their card/UPI/wallet → settles with the merchant. Key requirements: exactly-once processing (never double-charge), idempotency, audit trail, handling partial failures, PCI compliance.`},
+ {t:`p`,h:`<h2>High-level design</h2>`},
+ {t:`diagram`,cap:`The payment flow: order → payment → PSP → ledger.`,d:{w:420,alt:`Order service to Payment service to PSP to Ledger`,nodes:[
+   {id:`ord`,t:`Order Service`,x:6,y:30,w:90},
+   {id:`pay`,t:`Payment Service`,x:116,y:24,w:100,m:[`idempotency`,`state machine`]},
+   {id:`psp`,t:`PSP`,s:`Razorpay/Stripe`,x:236,y:6,w:80},
+   {id:`led`,t:`Ledger`,s:`double-entry`,x:236,y:76,w:80},
+   {id:`wh`,t:`Webhook Handler`,x:340,y:30,w:80}],
+  edges:[{a:`ord`,b:`pay`},{a:`pay`,b:`psp`},{a:`psp`,b:`wh`,l:`async callback`},{a:`pay`,b:`led`}]}},
+ {t:`p`,h:`<h2>Deep dive: idempotency</h2>`},
+ {t:`plain`,h:`The user clicks "Pay" twice, or the network glitches and the client retries. Without idempotency, you charge them twice. The fix: every payment request carries an <b>idempotency key</b> (a UUID generated by the client). The server stores it. If the same key arrives again, return the previous result without processing again.`},
+ {t:`code`,cap:`Idempotency check`,code:`// In the payment service
+public PaymentResult processPayment(PaymentRequest req) {
+    // 1. Check idempotency
+    PaymentResult existing = idempotencyStore.get(req.getIdempotencyKey());
+    if (existing != null) return existing;  // already processed
+
+    // 2. Create payment record with status PENDING
+    Payment payment = Payment.create(req);
+    paymentRepo.save(payment);
+
+    // 3. Call PSP
+    PspResponse response = pspClient.charge(payment);
+
+    // 4. Update status based on PSP response
+    payment.setStatus(response.isSuccess() ? COMPLETED : FAILED);
+    paymentRepo.save(payment);
+
+    // 5. Store result for idempotency
+    idempotencyStore.put(req.getIdempotencyKey(), payment.toResult());
+
+    // 6. Record in ledger
+    ledger.record(payment);
+
+    return payment.toResult();
+}`},
+ {t:`p`,h:`<h2>Payment state machine</h2>`},
+ {t:`plain`,h:`A payment moves through states: <b>CREATED → PENDING → COMPLETED / FAILED → REFUNDED</b>. Each transition is a database update with optimistic locking (version column). No transition can be skipped. This prevents double-processing: if two threads try to move a payment from PENDING to COMPLETED, only one succeeds.`},
+ {t:`cards`,items:[
+   {h:`Double-entry ledger`,b:`Every money movement creates two entries: a debit and a credit. Buyer's account debited ₹500, merchant's account credited ₹500. The sum of all entries is always zero. This is how banks catch errors: if debits ≠ credits, something went wrong.`},
+   {h:`Reconciliation`,b:`Daily batch job: compare your payment records with the PSP's settlement report. Flag mismatches (you say completed, PSP says failed). This catches edge cases that real-time processing misses.`},
+   {h:`Handling PSP timeout`,b:`You called Razorpay but got no response. Did the charge go through? Do NOT retry blindly. Query the PSP with the same transaction ID. If it went through, mark as completed. If not, retry. This is why the idempotency key matters for PSP calls too.`}]},
+ {t:`mistake`,h:`Never store credit card numbers in your database. Use the PSP's tokenisation. Your system handles tokens, the PSP handles the actual card. This avoids PCI DSS compliance complexity.`},
+ {t:`remember`,h:`The three words that matter most in payment design: <b>idempotency</b> (don't double-charge), <b>atomicity</b> (payment + ledger entry must both succeed or both fail), and <b>reconciliation</b> (verify daily with the PSP).`},
+ {t:`check`,q:`What happens if your server crashes after calling the PSP but before updating the payment status in your database?`,a:`The PSP charged the user, but your database says PENDING. The PSP will send a webhook callback with the result. Your webhook handler updates the status. If the webhook is also missed, the daily reconciliation catches it. Some teams also run a "pending payment sweeper" every few minutes that queries the PSP for any payments stuck in PENDING state for too long.`}
+]},
+
+/* ---------- 9 ---------- */
+{id:`lesson-9`,track:`sysdesign`,trackName:`System Design`,title:`Design an e-commerce system (Flipkart order flow)`,min:15,
+ promise:`Covers the full order lifecycle that Indian product companies love to ask about: catalogue, cart, order, inventory and delivery.`,
+ blocks:[
+ {t:`p`,h:`<h2>Scope</h2>`},
+ {t:`plain`,h:`Product catalogue browsing, add to cart, checkout, payment, order tracking. Scale: 10M DAU, 1M orders per day, 100M products in catalogue.`},
+ {t:`p`,h:`<h2>High-level design</h2>`},
+ {t:`diagram`,cap:`Microservices for each domain. Event-driven communication between them.`,d:{w:420,alt:`E-commerce microservices: catalog, cart, order, inventory, payment, delivery`,nodes:[
+   {id:`gw`,t:`API Gateway`,x:150,y:6,w:100},
+   {id:`cat`,t:`Catalogue`,s:`search + browse`,x:6,y:76,w:85},
+   {id:`cart`,t:`Cart`,s:`Redis`,x:102,y:76,w:65},
+   {id:`ord`,t:`Order`,s:`state machine`,x:178,y:76,w:75},
+   {id:`inv`,t:`Inventory`,s:`stock count`,x:264,y:76,w:75},
+   {id:`pay`,t:`Payment`,x:350,y:76,w:65}],
+  edges:[{a:`gw`,b:`cat`},{a:`gw`,b:`cart`},{a:`gw`,b:`ord`},{a:`ord`,b:`inv`},{a:`ord`,b:`pay`}]}},
+ {t:`p`,h:`<h2>The tricky part: inventory and overselling</h2>`},
+ {t:`plain`,h:`10 people see "1 left in stock" and all click "Buy". Only one should succeed. This is the inventory concurrency problem. Two strategies:`},
+ {t:`two`,items:[
+   {h:`Optimistic locking`,b:`Read stock count with a version number. On purchase: <code>UPDATE stock SET count = count - 1, version = version + 1 WHERE product_id = ? AND version = ? AND count > 0</code>. If version changed (someone else bought it), retry or fail.`},
+   {h:`Pessimistic locking (reserve)`,b:`When user clicks "Buy", reserve the item for 10 minutes (reduce available count, increase reserved count). If payment completes, confirm the reservation. If not, release it back. Prevents overselling during checkout.`}]},
+ {t:`code`,cap:`Inventory reservation pattern`,code:`// Step 1: Reserve (at checkout start)
+@Transactional
+public boolean reserve(long productId, int qty) {
+    int updated = jdbc.update(
+        "UPDATE inventory SET available = available - ?, reserved = reserved + ? " +
+        "WHERE product_id = ? AND available >= ?",
+        qty, qty, productId, qty);
+    return updated > 0;  // false = out of stock
+}
+
+// Step 2: Confirm (after payment succeeds)
+@Transactional
+public void confirm(long productId, int qty) {
+    jdbc.update(
+        "UPDATE inventory SET reserved = reserved - ? " +
+        "WHERE product_id = ?",
+        qty, productId);
+}
+
+// Step 3: Release (payment failed or timeout)
+@Transactional
+public void release(long productId, int qty) {
+    jdbc.update(
+        "UPDATE inventory SET available = available + ?, reserved = reserved - ? " +
+        "WHERE product_id = ?",
+        qty, qty, productId);
+}
+// A scheduled job releases reservations older than 10 minutes`},
+ {t:`p`,h:`<h2>Order state machine</h2>`},
+ {t:`plain`,h:`CREATED → PAYMENT_PENDING → PAID → SHIPPED → DELIVERED → (RETURNED or COMPLETED). Each state transition publishes an event to Kafka. Other services react: payment success → notify inventory to confirm reservation → notify delivery service → send user a notification.`},
+ {t:`cards`,items:[
+   {h:`Catalogue + search`,b:`Products in PostgreSQL. Elasticsearch for full-text search and faceted browsing (filter by brand, price range, rating). Sync DB → ES via change data capture (Debezium) or a Kafka consumer.`},
+   {h:`Cart`,b:`Store in Redis (hash per user). Key: cart:{userId}, fields: productId → quantity. Fast reads/writes. If Redis is cleared, the cart is lost (acceptable for most e-commerce). Persist to DB if cart recovery matters.`},
+   {h:`Pricing`,b:`Price can change between adding to cart and checkout. Always re-validate price at checkout time. Store the agreed price in the order record, not a reference to the current price.`}]},
+ {t:`mistake`,h:`Deducting inventory at "add to cart" time. Users add items and never buy them. You would show "out of stock" to real buyers while the item sits in someone's abandoned cart. Reserve inventory only at checkout, with a timeout.`},
+ {t:`check`,q:`During a flash sale, 100K users try to buy 100 items in the same second. How do you handle it?`,a:`A queue. When the sale starts, requests enter a Kafka topic. A consumer processes them in order, reserving inventory one by one. After 100 successful reservations, all subsequent requests get "sold out." The user sees "you're in the queue" on the frontend. This converts a thundering herd (100K concurrent DB writes) into an orderly stream. Redis can also serve as an atomic counter: DECR the stock count and reject if it goes below zero.`}
+]},
+
+/* ---------- 10 ---------- */
+{id:`lesson-10`,track:`sysdesign`,trackName:`System Design`,title:`Scaling patterns: sharding, replication, consistency`,min:14,
+ promise:`The theory behind "how do you scale this?" — the question that comes up in every deep dive.`,
+ blocks:[
+ {t:`p`,h:`<h2>Vertical vs horizontal scaling</h2>`},
+ {t:`two`,items:[
+   {h:`Vertical (scale up)`,b:`Bigger machine: more CPU, RAM, faster disk. Simple, no code changes. But there is a ceiling: the biggest machine money can buy is still one machine. If it dies, everything dies.`},
+   {h:`Horizontal (scale out)`,b:`More machines. Distribute the load. No ceiling in theory. But now you need load balancing, data partitioning, and distributed coordination. This is where the complexity lives.`}]},
+ {t:`p`,h:`<h2>Database replication</h2>`},
+ {t:`diagram`,cap:`Primary handles writes, replicas handle reads. Replication lag is the trade-off.`,d:{w:380,alt:`Primary database replicates to read replicas`,nodes:[
+   {id:`app`,t:`App Server`,x:130,y:6,w:80},
+   {id:`pri`,t:`Primary DB`,s:`reads + writes`,x:6,y:76,w:100},
+   {id:`r1`,t:`Replica 1`,s:`reads only`,x:130,y:76,w:85},
+   {id:`r2`,t:`Replica 2`,s:`reads only`,x:238,y:76,w:85}],
+  edges:[{a:`app`,b:`pri`,l:`writes`},{a:`app`,b:`r1`,l:`reads`},{a:`pri`,b:`r1`,l:`async repl.`},{a:`pri`,b:`r2`,l:`async repl.`}]}},
+ {t:`plain`,h:`Read replicas multiply your read capacity. But writes still go to one primary. <b>Replication lag</b> means a user might write something and not see it on the next read (if the read hits a replica that hasn't caught up). Fix: for read-after-write consistency, route the user's own reads to the primary for a short time after a write.`},
+ {t:`p`,h:`<h2>Database sharding (partitioning)</h2>`},
+ {t:`plain`,h:`When one database can't hold all the data or handle all the writes, split the data across multiple databases. Each <b>shard</b> holds a subset of the data.`},
+ {t:`cards`,items:[
+   {h:`Hash-based sharding`,b:`shard = hash(userId) % N. Even distribution. But adding a new shard reshuffles everything. Fix: <b>consistent hashing</b> (only 1/N of keys move when you add a shard).`},
+   {h:`Range-based sharding`,b:`Shard by range: users A-M on shard 1, N-Z on shard 2. Easy to understand but can create hotspots (more users start with S than X). Used for time-series data: each month in a different shard.`},
+   {h:`Directory-based sharding`,b:`A lookup table maps each key to its shard. Most flexible but the directory is a single point of failure and a bottleneck. Used when sharding logic is complex.`}]},
+ {t:`mistake`,h:`Sharding too early. Sharding adds enormous complexity: cross-shard queries, distributed transactions, rebalancing. Exhaust vertical scaling and read replicas first. Most apps never need sharding: a single PostgreSQL handles millions of rows.`},
+ {t:`p`,h:`<h2>CAP theorem in one sentence</h2>`},
+ {t:`plain`,h:`In a distributed system, when a network partition happens (and it will), you must choose between <b>consistency</b> (every read gets the latest write) and <b>availability</b> (every request gets a response). You cannot have both during a partition.`},
+ {t:`two`,items:[
+   {h:`CP systems`,b:`Choose consistency. During a partition, some requests may fail (the system refuses to return stale data). Examples: ZooKeeper, HBase, MongoDB (with majority reads). Use for: financial data, inventory counts, leader election.`},
+   {h:`AP systems`,b:`Choose availability. During a partition, every request gets a response, but it might be stale. Examples: Cassandra, DynamoDB, DNS. Use for: social media feeds, analytics, caches, shopping carts.`}]},
+ {t:`remember`,h:`For the interview: "Most real-world systems are <b>eventually consistent</b>. We use CP for critical paths like payments and inventory, and AP for non-critical reads like feeds and recommendations. We never need strict consistency everywhere." This shows nuance.`},
+ {t:`check`,q:`You have a PostgreSQL database with 500M rows and reads are getting slow. What do you do, in order?`,a:`(1) Add indexes on slow queries (check EXPLAIN). (2) Add a cache (Redis) for hot data. (3) Add read replicas (most apps are 90% reads). (4) Partition large tables by date or region (PostgreSQL supports native partitioning). (5) Shard only if none of the above is enough. Each step is cheaper and simpler than the next. Most apps solve their problems at step 2 or 3.`}
+]},
+
+/* ---------- 11 ---------- */
+{id:`lesson-11`,track:`sysdesign`,trackName:`System Design`,title:`Common system design questions: quick walkthroughs`,min:18,
+ promise:`Six more designs in quick-reference form. Enough to talk through each one for 10 minutes in an interview.`,
+ blocks:[
+ {t:`p`,h:`<h2>Design a ride-hailing app (Ola/Uber)</h2>`},
+ {t:`plain`,h:`<b>Key components:</b> Location service (drivers send GPS every 5s, stored in Redis GeoHash), Matching service (find nearest available drivers within 3km), Trip service (state machine: REQUESTED → MATCHED → STARTED → COMPLETED), Payment service (charge after trip ends). <b>Key trade-off:</b> matching uses a geospatial index (Redis GEORADIUS). Send the match request to the nearest N drivers and take the first accept.`},
+ {t:`p`,h:`<h2>Design a file storage system (Google Drive)</h2>`},
+ {t:`plain`,h:`<b>Key components:</b> Metadata service (file names, permissions, folder hierarchy in SQL), Block service (files chunked into 4MB blocks, stored in object storage like S3, deduplication by content hash), Sync service (clients upload changed blocks only, server notifies other devices via WebSocket). <b>Key trade-off:</b> chunking enables resumable uploads and deduplication. Conflict resolution: last-writer-wins or manual merge.`},
+ {t:`p`,h:`<h2>Design a web crawler (Google)</h2>`},
+ {t:`plain`,h:`<b>Key components:</b> URL frontier (priority queue of URLs to crawl), Fetcher (download page, respect robots.txt), Parser (extract links and content), URL filter (dedup with Bloom filter, skip already-crawled URLs), Storage (store crawled content in object storage, metadata in DB). <b>Key trade-off:</b> politeness (don't overwhelm one site: max 1 request/sec per domain) vs speed (crawl millions of pages/day).`},
+ {t:`p`,h:`<h2>Design a search autocomplete (Google search bar)</h2>`},
+ {t:`plain`,h:`<b>Key components:</b> Trie data structure (prefix tree) in memory, populated from query logs. Each node stores the top 5-10 completions sorted by frequency. <b>Key trade-off:</b> updating the trie on every search is too slow. Instead, rebuild offline (batch job every few hours from aggregated logs), then swap in the new trie. Shard the trie by first character for horizontal scaling.`},
+ {t:`p`,h:`<h2>Design a ticket booking system (BookMyShow)</h2>`},
+ {t:`plain`,h:`<b>Key components:</b> Seat map (shows/venues/dates), Booking service (select seats → reserve for 10 min → pay → confirm), Inventory (available seats per show). <b>Key trade-off:</b> seat locking. When a user selects a seat, lock it in Redis with a TTL (10 min). If payment does not complete, the lock expires and the seat becomes available. Use optimistic locking on the inventory table to prevent double-booking.`},
+ {t:`p`,h:`<h2>Design a video streaming service (YouTube/Netflix)</h2>`},
+ {t:`plain`,h:`<b>Key components:</b> Upload service (users upload video → transcode into multiple resolutions: 240p, 480p, 720p, 1080p → store in S3), CDN (serve videos from edge servers closest to the user), Metadata service (title, description, tags in SQL, search in Elasticsearch), Recommendation service (ML-based, pre-computed). <b>Key trade-off:</b> adaptive bitrate streaming: the client starts with low quality and upgrades as bandwidth allows (HLS/DASH protocol). Transcoding is expensive and async (use a job queue).`},
+ {t:`remember`,h:`For any of these six, follow the same framework: Clarify → Estimate → Design → Deep-dive. Know the one or two unique trade-offs per system (highlighted in bold above). That is enough to demonstrate competence in a 30-minute round.`},
+ {t:`check`,q:`In the ride-hailing design, how do you handle a scenario where no driver accepts the ride request within 30 seconds?`,a:`Expand the search radius (3km → 5km → 8km). If still no match, add a surge multiplier to incentivize drivers. Notify the rider with an updated ETA. After 3 expansions or 2 minutes, offer the rider the option to cancel or keep waiting. Store the request in a "pending" queue so newly available drivers can pick it up.`}
+]},
+
+/* ---------- 12 ---------- */
+{id:`lesson-12`,track:`sysdesign`,trackName:`System Design`,title:`System design questions bank`,min:20,
+ promise:`Twelve interview questions with model answers. Practice talking through these out loud.`,
+ blocks:[
+ {t:`qbank`,items:[
+   {n:`How would you design a cache that evicts the least recently used item?`,tag:`LLD`,
+    where:`Common LLD question at most companies`,
+    ask:`Design an LRU cache with O(1) get and put operations.`,
+    quality:`Show you know the doubly-linked list + HashMap trick. Mention thread safety.`,
+    steps:[[`Data structure.`,` A HashMap for O(1) lookup by key, and a doubly-linked list for O(1) eviction. The list tracks access order.`],[`get(key).`,` Look up in HashMap → if found, move the node to the head of the list (most recently used) and return the value.`],[`put(key, value).`,` If key exists, update value and move to head. If new, add to head. If capacity is exceeded, remove the tail (least recently used) and delete from HashMap.`],[`Thread safety.`,` Wrap get and put in synchronized or use a ReadWriteLock. For high concurrency, consider a ConcurrentHashMap with segments, each with its own LRU list.`]],
+    code:{cap:`LRU Cache in Java`,code:`class LRUCache<K, V> {
+    private final int capacity;
+    private final Map<K, Node<K,V>> map = new HashMap<>();
+    private final Node<K,V> head = new Node<>(null, null);
+    private final Node<K,V> tail = new Node<>(null, null);
+
+    LRUCache(int capacity) {
+        this.capacity = capacity;
+        head.next = tail; tail.prev = head;
+    }
+
+    V get(K key) {
+        Node<K,V> n = map.get(key);
+        if (n == null) return null;
+        moveToHead(n);
+        return n.value;
+    }
+
+    void put(K key, V value) {
+        Node<K,V> n = map.get(key);
+        if (n != null) { n.value = value; moveToHead(n); return; }
+        n = new Node<>(key, value);
+        map.put(key, n);
+        addToHead(n);
+        if (map.size() > capacity) {
+            Node<K,V> old = tail.prev;
+            remove(old);
+            map.remove(old.key);
+        }
+    }
+}`},
+    trade:`O(1) for both operations, but uses extra memory for the linked list pointers. For a distributed LRU, use Redis with a sorted set (score = timestamp).`,
+    follow:`How would you make this distributed across servers? (Answer: Redis or Memcached with LRU eviction policy, or a consistent-hash ring mapping keys to nodes.)`},
+   {n:`How would you design an API rate limiter?`,tag:`HLD`,
+    where:`Common at API-first companies: Razorpay, Postman, CRED`,
+    ask:`Design a rate limiter that restricts users to N requests per minute, deployed across multiple servers.`,
+    quality:`Know at least two algorithms and explain the distributed version.`,
+    steps:[[`Algorithm.`,` Token bucket: each user has a bucket of tokens, refilled at a fixed rate. Each request takes one token. Empty bucket = 429 response.`],[`Distributed.`,` Use Redis: store the token count and last-refill time per user. Use a Lua script for atomic check-and-decrement.`],[`Placement.`,` At the API gateway for broad limits (per IP/key). In the application for business-specific limits (per user per endpoint).`],[`Response.`,` Return 429 Too Many Requests with Retry-After header. Include X-RateLimit-Remaining in every response so clients can self-throttle.`]],
+    trade:`Token bucket allows bursts (up to bucket size), which is usually desirable for user experience. Leaky bucket enforces a strict constant rate — better for protecting downstream services.`,
+    follow:`What if Redis goes down? (Answer: fail open — allow all requests temporarily rather than blocking everything. Alert on the Redis failure. Use local in-memory rate limiting as a degraded fallback.)`},
+   {n:`What is the difference between horizontal and vertical scaling? When do you pick each?`,tag:`Concept`,
+    where:`Foundational question, often the opening of a system design round`,
+    ask:`Explain the trade-offs and give examples of when each is appropriate.`,
+    quality:`Show you understand the complexity cost of horizontal scaling, not just that it is "better".`,
+    steps:[[`Vertical.`,` Bigger machine. Pro: simple, no distributed system complexity. Con: hardware ceiling, single point of failure.`],[`Horizontal.`,` More machines. Pro: no ceiling, redundancy. Con: needs load balancing, data partitioning, distributed coordination.`],[`When to pick.`,` Start vertical. Move to horizontal when: you need redundancy (uptime), one machine's CPU/RAM/disk is not enough, or you need geographic distribution.`],[`Real examples.`,` Most startups run on one PostgreSQL for a long time. Flipkart shards because they have billions of rows. Your app probably does not need sharding yet.`]],
+    trade:`Horizontal scaling introduces network latency, data consistency challenges, and operational complexity. It is not free. The right answer is usually "scale vertically as far as you can, then scale horizontally where you must."`,
+    follow:`How do you handle a database that is too large for one machine? (Answer: read replicas first, then table partitioning, then sharding. In that order.)`},
+   {n:`How does consistent hashing work and why is it useful?`,tag:`Concept`,
+    where:`Comes up in cache design, database sharding, load balancing discussions`,
+    ask:`Explain consistent hashing and why it is better than simple modulo hashing for distributed systems.`,
+    quality:`Draw the hash ring and explain what happens when a node is added or removed.`,
+    steps:[[`The problem.`,` With hash(key) % N, adding a server changes N, and almost every key maps to a different server. Cache hit rate drops to near zero.`],[`The ring.`,` Servers and keys are both hashed onto a circular ring (0 to 2^32). Each key goes to the next server clockwise on the ring.`],[`Adding a server.`,` Only the keys between the new server and its predecessor need to move. About 1/N of the keys, not all of them.`],[`Virtual nodes.`,` Each physical server gets multiple positions on the ring. This spreads the load evenly and handles servers of different sizes.`]],
+    trade:`Consistent hashing trades some complexity for much smoother scaling. The alternative, modulo hashing, is simpler but causes massive disruption on any cluster change.`,
+    follow:`How do databases like Cassandra use consistent hashing? (Answer: each row is hashed to a position on the ring and stored on the next 3 nodes clockwise, giving replication factor 3.)`},
+   {n:`Design a distributed task scheduler`,tag:`HLD`,
+    where:`Common at companies with background job processing: Swiggy, Flipkart`,
+    ask:`Design a system that runs scheduled tasks (like cron) across a cluster of machines.`,
+    quality:`Show awareness of at-least-once vs exactly-once execution and leader election.`,
+    steps:[[`Task storage.`,` Store tasks in a database: task_id, schedule (cron expression), next_run_time, status, handler_class.`],[`Scheduler.`,` Multiple scheduler instances. Each polls for tasks where next_run_time <= now. Use SELECT FOR UPDATE SKIP LOCKED so multiple schedulers don't pick the same task.`],[`Execution.`,` Scheduler picks a task, marks it IN_PROGRESS, dispatches to a worker pool. Worker runs the handler. On success, update next_run_time. On failure, retry with backoff.`],[`Exactly-once.`,` Difficult in distributed systems. Settle for at-least-once: tasks may run twice on crashes. Make task handlers idempotent.`]],
+    trade:`Database polling is simple but adds load. Alternative: use Kafka with delayed messages or Redis sorted sets (score = execution time). Dead-letter queue for repeatedly failing tasks.`,
+    follow:`How do you ensure a long-running task is not abandoned if the worker crashes? (Answer: heartbeat. Worker sends periodic heartbeats. If no heartbeat for 2 minutes, the scheduler marks the task as failed and re-enqueues it.)`}
+ ]},
+ {t:`remember`,h:`These twelve questions cover most of what you will be asked. For each one, practice the full framework out loud: Clarify → Estimate → Design → Deep-dive. Time yourself: 5 minutes of clarification and estimation, 15 minutes of design, 10 minutes of deep-dive. The interviewer will usually steer the deep-dive, so be ready to go deep on any component.`}
+]}
+];
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+function fmt(n){
+  if(n>=1e9)return (n/1e9).toFixed(1)+' B';
+  if(n>=1e6)return (n/1e6).toFixed(1)+' M';
+  if(n>=1e3)return (n/1e3).toFixed(1)+' K';
+  return n<10?n.toFixed(1):String(Math.round(n));
+}
+function fmtBytes(n){var u=['B','KB','MB','GB','TB','PB'],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<10?n.toFixed(1):Math.round(n))+' '+u[i]}
+
+function renderBlock(b,host){
+  var n;
+  switch(b.t){
+  case 'p': host.appendChild(el('div','sec',b.h));break;
+  case 'plain': n=el('div','box');n.appendChild(el('div','label','In plain words'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'analogy': n=el('div','box plain');n.appendChild(el('div','label','Picture it'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'mistake': n=el('div','box mistake');n.appendChild(el('div','label','Common mistake'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'remember': n=el('div','box remember');n.appendChild(el('div','label','Remember this'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'steps':
+    n=el('ol','steps');
+    b.items.forEach(function(s){var li=el('li',null,'<div><b>'+s[0]+'</b>'+s[1]+'</div>');n.appendChild(li)});
+    host.appendChild(n);break;
+  case 'two':
+    n=el('div','two');
+    [b.a,b.b].forEach(function(x){n.appendChild(el('div',null,'<div class="h">'+x.h+'</div><p>'+x.b+'</p>'))});
+    host.appendChild(n);break;
+  case 'cards':
+    n=el('div','cards');
+    b.items.forEach(function(c){
+      n.appendChild(el('div','card','<h3>'+c.h+'</h3>'+(c.pic?'<div class="pic">'+c.pic+'</div>':'')+'<p>'+c.b+'</p>'+(c.small?'<p class="small">'+c.small+'</p>':'')));
+    });
+    host.appendChild(n);break;
+  case 'code':
+    n=el('div','sec');
+    var cap=el('div','cap'+(b.bad?' bad':'')+(b.good?' good':''),b.cap||'');
+    if(b.use)cap.className+=' use';
+    var pre=document.createElement('pre');pre.textContent=b.code;if(b.use)pre.className='use';
+    n.appendChild(cap);n.appendChild(pre);host.appendChild(n);break;
+  case 'check':
+    n=el('div','check');
+    n.appendChild(el('div','label','Check yourself'));
+    n.appendChild(el('p','q',b.q));
+    var btn=el('button','reveal','Think, then show the answer');btn.type='button';
+    var ans=el('div','ans',b.a);ans.hidden=true;
+    btn.addEventListener('click',function(){ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'Think, then show the answer':'Hide the answer'});
+    n.appendChild(btn);n.appendChild(ans);host.appendChild(n);break;
+  case 'qbank': host.appendChild(buildQbank(b.items));break;
+  case 'diagram': host.appendChild(buildDiagram(b));break;
+  case 'links':
+    n=el('div','links');
+    b.items.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent=x[0];n.appendChild(a)});
+    host.appendChild(n);break;
+  case 'calc': host.appendChild(buildCalc());break;
+  case 'stages': host.appendChild(buildStages());break;
+  case 'drill': host.appendChild(buildDrill());break;
+  }
+}
+
+function buildCalc(){
+  var box=el('div','check');
+  box.appendChild(el('div','label','Try it'));
+  box.appendChild(el('p',null,'Change the numbers and watch what moves. Start with the example from above.'));
+  box.appendChild(el('div','fields',
+    '<div class="field"><label for="c-dau">Daily users (millions)</label><input id="c-dau" type="number" min="0" step="any" value="10"></div>'+
+    '<div class="field"><label for="c-act">Actions per user per day</label><input id="c-act" type="number" min="0" step="any" value="20"></div>'+
+    '<div class="field"><label for="c-rpw">Reads for every 1 write</label><input id="c-rpw" type="number" min="0" step="any" value="10"></div>'));
+  var out=el('div','out');out.setAttribute('aria-live','polite');box.appendChild(out);
+  var msg=el('div','box');box.appendChild(msg);
+  function num(id){var v=parseFloat(box.querySelector(id).value);return isFinite(v)&&v>=0?v:0}
+  function run(){
+    var dau=num('#c-dau')*1e6,act=num('#c-act'),rpw=num('#c-rpw');
+    var day=dau*act,avg=day/86400,pk=avg*3,w=pk/(rpw+1),r=pk-w;
+    var data=day/(rpw+1)*1000*365;
+    out.innerHTML=
+      '<div><span>Requests per day</span><b>'+fmt(day)+'</b></div>'+
+      '<div><span>Average per second</span><b>'+fmt(avg)+'</b></div>'+
+      '<div><span>Busy-hour per second (x3)</span><b>'+fmt(pk)+'</b></div>'+
+      '<div><span>Reads per second at peak</span><b>'+fmt(r)+'</b></div>'+
+      '<div><span>Writes per second at peak</span><b>'+fmt(w)+'</b></div>'+
+      '<div><span>New data per year (1 KB per write)</span><b>'+fmtBytes(data)+'</b></div>';
+    var m;
+    if(r<1000&&w<500)m='<b>What this means:</b> one well-tuned database can handle this. Keep it simple.';
+    else if(r<10000)m='<b>What this means:</b> reads are the pressure. Add a cache and maybe read replicas.';
+    else m='<b>What this means:</b> reads are very high. You need a cache layer, and likely a CDN for static files.';
+    if(w>=5000)m+=' Writes are high too, so think about a queue and splitting the data.';
+    msg.innerHTML='<p>'+m+'</p>';
+  }
+  box.addEventListener('input',run);run();
+  return box;
+}
+
+function buildStages(){
+  var wrap=el('div','sec'),sel=2;
+  var row=el('div','row');wrap.appendChild(row);
+  var panel=el('div','check');panel.setAttribute('aria-live','polite');wrap.appendChild(panel);
+  function draw(){
+    Array.prototype.forEach.call(row.children,function(b,i){b.setAttribute('aria-pressed',i===sel?'true':'false')});
+    var s=STAGES[sel];
+    panel.innerHTML='<div><div class="label">What hurts</div><p>'+s.hurt+'</p></div>'+
+      '<div><div class="label">The fix</div><p>'+s.fix+'</p></div>'+
+      '<div><div class="label">What the fix costs</div><p>'+s.cost+'</p></div>';
+  }
+  STAGES.forEach(function(s,i){
+    var b=el('button','stage',s.l);b.type='button';
+    b.addEventListener('click',function(){sel=i;draw()});row.appendChild(b);
+  });
+  draw();return wrap;
+}
+
+function buildDiagram(b){
+  var spec=b.d,NS='http://www.w3.org/2000/svg';
+  function s(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+  var W=spec.w||420,byId={};
+  spec.nodes.forEach(function(n){
+    var hdr=n.k==='state'?34:(n.k==='note'?0:(n.s?38:28));
+    var ml=n.m?n.m.length:0;
+    if(n.k==='state')n.h=34;
+    else if(n.k==='note')n.h=ml*14+14;
+    else n.h=hdr+(ml?10+14*ml:0);
+    n.hdr=hdr;byId[n.id]=n;
+  });
+  var H=0;spec.nodes.forEach(function(n){H=Math.max(H,n.y+n.h)});H+=14;
+  var svg=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':spec.alt||''});
+  var defs=s('defs',{});
+  function marker(id,w,h,rx,ry,child){
+    var m=s('marker',{id:id,viewBox:'0 0 '+w+' '+h,refX:rx,refY:ry,markerWidth:w,markerHeight:h,markerUnits:'userSpaceOnUse',orient:'auto'});
+    m.appendChild(child);defs.appendChild(m);
+  }
+  var uid='m'+Math.floor(Math.random()*1e6);
+  marker(uid+'t',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-tri'}));
+  marker(uid+'o',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11','class':'mk-open'}));
+  marker(uid+'f',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-fill'}));
+  marker(uid+'d',14,12,0,6,s('path',{d:'M1,6 L7,1 L13,6 L7,11 z','class':'mk-tri'}));
+  svg.appendChild(defs);
+  function clip(n,tx,ty){
+    var cx=n.x+n.w/2,cy=n.y+n.h/2,dx=tx-cx,dy=ty-cy;
+    if(dx===0&&dy===0)return [cx,cy];
+    var t=Math.min(dx!==0?(n.w/2)/Math.abs(dx):1e9,dy!==0?(n.h/2)/Math.abs(dy):1e9);
+    return [cx+dx*t,cy+dy*t];
+  }
+  spec.edges.forEach(function(e){
+    var A=byId[e.a],B=byId[e.b];
+    var ax=A.x+A.w/2,ay=A.y+A.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
+    var dx=bx-ax,dy=by-ay,len=Math.sqrt(dx*dx+dy*dy)||1,o=e.o||0;
+    var nx=-dy/len*o,ny=dx/len*o;
+    var p1=clip(A,bx+nx,by+ny),p2=clip(B,ax+nx,ay+ny);
+    p1=[p1[0]+nx,p1[1]+ny];p2=[p2[0]+nx,p2[1]+ny];
+    var k=e.k||'arrow',dash=(k==='implements'||k==='uses');
+    var line=s('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],'class':'dg-e'+(dash?' dash':'')});
+    if(k==='extends'||k==='implements')line.setAttribute('marker-end','url(#'+uid+'t)');
+    else if(k==='uses')line.setAttribute('marker-end','url(#'+uid+'o)');
+    else if(k==='has'){line.setAttribute('marker-start','url(#'+uid+'d)');line.setAttribute('marker-end','url(#'+uid+'o)')}
+    else line.setAttribute('marker-end','url(#'+uid+'f)');
+    svg.appendChild(line);
+    if(e.l){
+      var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,lw=e.l.length*5.6+10;
+      svg.appendChild(s('rect',{x:mx-lw/2,y:my-8,width:lw,height:15,rx:3,'class':'dg-lb'}));
+      svg.appendChild(s('text',{x:mx,y:my+3.5,'class':'dg-l'},e.l));
+    }
+  });
+  spec.nodes.forEach(function(n){
+    var cls=n.k==='iface'?'dg-if':(n.k==='state'?'dg-st':(n.k==='note'?'dg-note':'dg-box'));
+    svg.appendChild(s('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:n.k==='state'?17:6,'class':cls}));
+    if(n.k==='note'){
+      (n.m||[]).forEach(function(l,i){svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+16+i*14,'class':'dg-n'},l))});
+      return;
+    }
+    if(n.s)svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+15,'class':'dg-s'},'«'+n.s+'»'));
+    svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+(n.k==='state'?22:(n.s?31:19)),'class':'dg-t'},n.t));
+    if(n.m&&n.m.length){
+      svg.appendChild(s('line',{x1:n.x,y1:n.y+n.hdr,x2:n.x+n.w,y2:n.y+n.hdr,'class':'dg-sep'}));
+      n.m.forEach(function(l,i){svg.appendChild(s('text',{x:n.x+8,y:n.y+n.hdr+6+(i+1)*14-3,'class':'dg-m'},l))});
+    }
+  });
+  var wrap=el('div','diagram');
+  wrap.appendChild(svg);
+  if(b.cap)wrap.appendChild(el('p','dcap',b.cap));
+  return wrap;
+}
+
+function buildQbank(items){
+  var wrap=el('div');
+  items.forEach(function(q){
+    var d=document.createElement('details');d.className='q';
+    var s=document.createElement('summary');
+    s.innerHTML='<span class="qleft"><span>'+q.n+'</span><span class="pill">'+q.tag+'</span></span>';
+    d.appendChild(s);
+    var b=el('div','qbody');
+    b.appendChild(el('p','where','<b>Seen in:</b> '+q.where));
+    b.appendChild(el('div','qsec','<div class="label">The question</div><p>'+q.ask+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">What matters most</div><p>'+q.quality+'</p>'));
+    var st=el('div','qsec','<div class="label">Walk through it</div>');
+    var ol=el('ol','steps');
+    q.steps.forEach(function(x){ol.appendChild(el('li',null,'<div><b>'+x[0]+'</b>'+x[1]+'</div>'))});
+    st.appendChild(ol);b.appendChild(st);
+    if(q.code){
+      var c=el('div','qsec');
+      c.appendChild(el('div','cap',q.code.cap));
+      var pre=document.createElement('pre');pre.textContent=q.code.code;c.appendChild(pre);
+      if(q.code.use){
+        c.appendChild(el('div','cap use','How it is used'));
+        var p2=document.createElement('pre');p2.className='use';p2.textContent=q.code.use;c.appendChild(p2);
+      }
+      b.appendChild(c);
+    }
+    b.appendChild(el('div','qsec','<div class="label">Trade-offs to say out loud</div><p>'+q.trade+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">Follow-ups to expect</div><p>'+q.follow+'</p>'));
+    d.appendChild(b);wrap.appendChild(d);
+  });
+  return wrap;
+}
+
+var P={lld:['Design a parking lot','Design an elevator system','Design Splitwise (shared expenses)','Design a library system','Design a vending machine','Design an LRU cache','Design a chess game','Design an ATM','Design a movie ticket booking system','Design a logging framework'],
+ hld:['Design a URL shortener','Design a news feed','Design a chat application','Design a video streaming service','Design a ride-hailing app','Design a notification system','Design a web crawler','Design search autocomplete','Design a payment system','Design a ticket booking system']};
+var timerState={remaining:1200,running:false,endAt:0,id:null};
+function buildDrill(){
+  var box=el('div','check'),kind='lld',cur='';
+  box.appendChild(el('div','label','Today\'s drill'));
+  var pill=el('span','pill','LLD');var pw=el('div');pw.appendChild(pill);box.appendChild(pw);
+  var prompt=el('p',null,'');prompt.style.cssText='font:600 1.2rem/1.4 var(--font-display)';box.appendChild(prompt);
+  var r1=el('div','row');
+  var bl=el('button','reveal','New LLD prompt'),bh=el('button','reveal','New HLD prompt');bl.type=bh.type='button';
+  r1.appendChild(bl);r1.appendChild(bh);box.appendChild(r1);
+  var time=el('div','timer','20:00');box.appendChild(time);
+  var phase=el('p',null,'Ready when you are.');box.appendChild(phase);
+  var r2=el('div','row');
+  var st=el('button','btn','Start'),rs=el('button','btn ghost','Reset');st.type=rs.type='button';
+  r2.appendChild(st);r2.appendChild(rs);box.appendChild(r2);
+  function pick(k){kind=k;var l=P[k],p=cur;while(p===cur)p=l[Math.floor(Math.random()*l.length)];cur=p;prompt.textContent=p;pill.textContent=k.toUpperCase()}
+  function render(){
+    var rem=timerState.remaining,m=Math.floor(rem/60),s=rem%60;
+    time.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    var el_=1200-rem,txt;
+    if(rem<=0)txt='Time. Now write one line: what did I skip or hand-wave?';
+    else if(!timerState.running&&el_===0)txt='Ready when you are. Talk out loud.';
+    else if(el_<300)txt='Clarify: ask questions, pick three must-haves and one key quality.';
+    else if(el_<900)txt=kind==='lld'?'Model: nouns, verbs, who owns what, what will change.':'Model: numbers, the two actions, smallest design, what breaks first.';
+    else txt='Stress and trade: two users at once, a new requirement, then the template sentence.';
+    phase.textContent=txt;
+    st.textContent=timerState.running?'Pause':(rem<=0||rem===1200?'Start':'Resume');
+  }
+  function tick(){
+    timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-Date.now())/1000));
+    if(timerState.remaining<=0){timerState.running=false;clearInterval(timerState.id);timerState.id=null}
+    render();
+  }
+  st.addEventListener('click',function(){
+    if(timerState.running){timerState.running=false;clearInterval(timerState.id);timerState.id=null;render();return}
+    if(timerState.remaining<=0)timerState.remaining=1200;
+    timerState.running=true;timerState.endAt=Date.now()+timerState.remaining*1000;
+    timerState.id=setInterval(tick,500);render();
+  });
+  rs.addEventListener('click',function(){timerState.running=false;clearInterval(timerState.id);timerState.id=null;timerState.remaining=1200;render()});
+  bl.addEventListener('click',function(){pick('lld');render()});
+  bh.addEventListener('click',function(){pick('hld');render()});
+  pick('lld');render();
+  return box;
+}
+
+/* ================= PAGE ================= */
+var cur=0;
+function idx(){
+  var h=(location.hash||'').replace('#','');
+  for(var i=0;i<L.length;i++)if(L[i].id===h)return i;
+  return 0;
+}
+function drawList(){
+  var host=$('#list');host.innerHTML='';
+  var last='';
+  L.forEach(function(l,i){
+    if(l.trackName!==last){last=l.trackName;host.appendChild(el('h3',null,l.trackName))}
+    var a=document.createElement('a');a.href='#'+l.id;
+    if(i===cur)a.setAttribute('aria-current','page');
+    a.innerHTML='<span class="n">'+(i+1)+'</span><span>'+l.title+'</span><span class="'+(done[l.id]?'tick':'min')+'">'+(done[l.id]?'&#10003; done':l.min+' min')+'</span>';
+    a.addEventListener('click',function(){closeList()});
+    host.appendChild(a);
+  });
+}
+function closeList(){$('#list').classList.remove('open');$('#menu-btn').setAttribute('aria-expanded','false')}
+$('#menu-btn').addEventListener('click',function(){
+  var o=$('#list').classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');
+});
+function meter(){
+  var n=0;L.forEach(function(l){if(done[l.id])n++});
+  $('#meter').style.width=Math.round(n/L.length*100)+'%';
+}
+function draw(){
+  cur=idx();
+  var l=L[cur];
+  document.body.setAttribute('data-track',l.track);
+  $('#where').textContent='Lesson '+(cur+1)+' of '+L.length+' · '+l.trackName;
+  var host=$('#lesson');host.innerHTML='';
+  var head=el('div');
+  head.appendChild(el('div','kicker',l.trackName+' · about '+l.min+' minutes'));
+  head.appendChild(el('h1',null,l.title));
+  head.appendChild(el('p','promise',l.promise));
+  host.appendChild(head);
+  l.blocks.forEach(function(b){renderBlock(b,host)});
+  var dr=el('label','done-row');
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[l.id];
+  cb.addEventListener('change',function(){if(cb.checked)done[l.id]=1;else delete done[l.id];save();meter();drawList()});
+  dr.appendChild(cb);dr.appendChild(el('span',null,'I finished this lesson'));
+  host.appendChild(dr);
+  var nav=el('div','nav');
+  var pv=el('button','btn ghost','Previous');pv.type='button';pv.disabled=cur===0;
+  var nx=el('button','btn',cur===L.length-1?'Back to lesson 1':'Next lesson');nx.type='button';
+  pv.addEventListener('click',function(){if(cur>0)location.hash=L[cur-1].id});
+  nx.addEventListener('click',function(){location.hash=L[cur===L.length-1?0:cur+1].id});
+  nav.appendChild(pv);nav.appendChild(nx);host.appendChild(nav);
+  meter();drawList();
+}
+window.addEventListener('hashchange',function(){draw();window.scrollTo(0,0)});
+draw();
+})();
+</script>

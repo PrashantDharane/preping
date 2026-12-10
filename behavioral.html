@@ -1,0 +1,610 @@
+<title>Behavioral Round</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F6F5F1; --surface:#FFFFFF; --surface-2:#EDEBE4; --fg:#1D2530; --muted:#556170; --line:#DAD7CD;
+  --start:#4B3FA8; --lld:#0B6B6A; --hld:#244A8F; --practice:#9A4A12; --bank:#8A2D63; --pat:#3F6B1F;
+  --accent:var(--start);
+  --start-soft:#E7E4F7; --bank-soft:#F6E1EE; --pat-soft:#E3F0D3; --accent-soft:var(--start-soft); --lld-soft:#D9EFED; --hld-soft:#E0E8F8; --practice-soft:#F8E6D6;
+  --good:#17794A; --good-soft:#DCF2E6; --bad:#B3261E; --bad-soft:#FBE2DF; --warn-soft:#FBEBCD; --warn:#8A4B00;
+  --code-bg:#F0EEE7; --on-accent:#FFFFFF;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+    --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+    --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+    --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+    --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+  --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+  --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+  --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+  --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+}
+body[data-track="start"]{--accent:var(--start);--accent-soft:var(--start-soft)}
+body[data-track="lld"]{--accent:var(--lld);--accent-soft:var(--lld-soft)}
+body[data-track="hld"]{--accent:var(--hld);--accent-soft:var(--hld-soft)}
+body[data-track="practice"]{--accent:var(--practice);--accent-soft:var(--practice-soft)}
+body[data-track="bank"]{--accent:var(--bank);--accent-soft:var(--bank-soft)}
+body[data-track="patterns"]{--accent:var(--pat);--accent-soft:var(--pat-soft)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.75 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+p{margin:0}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-block:0 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:12px}
+.bar .where{flex:1;min-width:0;font:500 .85rem var(--font-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem}
+body[data-track="behavioral"]{--accent:var(--bank);--accent-soft:var(--bank-soft)}
+.homelink{color:var(--accent);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 4px}
+.meter{height:4px;background:var(--surface-2)}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* lesson list */
+.list{display:none;padding:16px 0 8px}
+.list.open{display:block}
+.list h3{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.list a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--fg);font-size:.98rem}
+.list a:hover{background:var(--surface-2)}
+.list a[aria-current="page"]{background:var(--surface);border:1px solid var(--line)}
+.list .n{font:500 .8rem var(--font-mono);color:var(--muted)}
+.list .tick{font-size:.85rem;color:var(--good)}
+.list .min{font:400 .75rem var(--font-mono);color:var(--muted)}
+
+/* lesson */
+.lesson{padding-top:36px;display:flex;flex-direction:column;gap:28px}
+.kicker{font:600 .78rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lesson h1{font-size:clamp(1.9rem,5vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.promise{color:var(--muted);font-size:1.08rem;margin-top:10px}
+.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.label{font:600 .75rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sec h2{font-size:1.3rem;font-weight:600}
+.sec p+p{margin-top:2px}
+b,strong{font-weight:600}
+.box{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;background:var(--accent-soft)}
+.box.plain{background:var(--surface);border:1px solid var(--line)}
+.box.mistake{background:var(--bad-soft)}
+.box.mistake .label{color:var(--bad)}
+.box.remember{background:var(--warn-soft)}
+.box.remember .label{color:var(--warn)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 .85rem var(--font-mono);display:grid;place-items:center;margin-top:2px}
+ol.steps b{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+.two>div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;min-width:0}
+.two .h{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{font-size:1.05rem}
+.card .pic{color:var(--accent);font-weight:600;font-size:.95rem}
+.card .small{color:var(--muted);font-size:.93rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:400 .84rem/1.6 var(--font-mono);tab-size:2}
+.cap{font:500 .75rem var(--font-mono);color:var(--muted);margin-bottom:-4px}
+.cap.bad{color:var(--bad)} .cap.good{color:var(--good)}
+.cap.use{color:var(--accent);font-weight:600}
+pre.use{border-left:3px solid var(--accent)}
+.check{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.check .q{font-weight:600}
+.reveal{align-self:flex-start;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.ans{background:var(--good-soft);border-radius:10px;padding:12px 14px}
+.ans[hidden]{display:none}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.done-row{display:flex;align-items:center;gap:10px}
+.done-row input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* calculator + timer */
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.fields{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.85rem;color:var(--muted)}
+.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 1rem var(--font-mono)}
+.out{display:flex;flex-direction:column}
+.out div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.out span{color:var(--muted);font-size:.95rem}
+.out b{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.timer{font:500 clamp(2.6rem,9vw,3.6rem)/1 var(--font-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stage{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:500 .85rem var(--font-mono)}
+.stage[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+code{font:500 .86em var(--font-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre code{padding:0;background:none}
+
+/* diagrams */
+.diagram{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.diagram svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.diagram .dcap{font-size:.88rem;color:var(--muted);text-align:center}
+.dg-box{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.2}
+.dg-if{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-st{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-note{fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:4 3}
+.dg-sep{stroke:var(--muted);stroke-width:1;opacity:.6}
+.dg-t{font:600 12.5px var(--font-display);fill:var(--fg);text-anchor:middle}
+.dg-s{font:italic 400 10px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-m{font:400 10.5px var(--font-mono);fill:var(--fg)}
+.dg-n{font:400 10.5px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-e{stroke:var(--muted);stroke-width:1.4;fill:none}
+.dg-e.dash{stroke-dasharray:5 4}
+.dg-lb{fill:var(--surface)}
+.dg-l{font:500 10.5px var(--font-body);fill:var(--fg);text-anchor:middle}
+.mk-tri{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.mk-open{fill:none;stroke:var(--muted);stroke-width:1.4}
+.mk-fill{fill:var(--muted);stroke:none}
+/* question bank */
+details.q{border:1px solid var(--line);background:var(--surface);border-radius:14px}
+details.q+details.q{margin-top:10px}
+details.q>summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 1.05rem/1.3 var(--font-display)}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary::after{content:"+";font:500 1.3rem var(--font-mono);color:var(--accent);flex:none}
+details.q[open]>summary::after{content:"\2212"}
+details.q[open]>summary{border-bottom:1px solid var(--line)}
+.qleft{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.qbody{padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.qbody .where{font-size:.9rem;color:var(--muted)}
+.qsec{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qlist{margin:0;padding-left:20px}
+.qlist li+li{margin-top:6px}
+.links{display:flex;flex-direction:column;gap:8px}
+.links a{color:var(--accent);word-break:break-word}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+
+<div class="wrap">
+  <div class="bar">
+    <a class="homelink" href="index.html">Home</a>
+    <span class="where" id="where">Lesson 1</span>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="list">All lessons</button>
+  </div>
+  <div class="meter"><i id="meter"></i></div>
+  <nav class="list" id="list" aria-label="Lessons"></nav>
+  <main class="lesson" id="lesson"></main>
+</div>
+
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var KEY='behavioral-v1';
+var done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+/* ================= CONTENT ================= */
+var L=[
+/* ---------- 1 ---------- */
+{id:`lesson-1`,track:`behavioral`,trackName:`Behavioral Round`,title:`Why the behavioral round matters and how to not freeze`,min:8,
+ promise:`Many devs ace the technical rounds and blow the behavioral. This is the round where ADHD brains tend to ramble. This lesson gives you a structure so you never freeze or go off-track.`,
+ blocks:[
+ {t:`plain`,h:`The behavioral round checks three things: (1) Can you communicate clearly? (2) Have you actually worked on a real team, with real conflicts and real deadlines? (3) Will you be pleasant to work with? A technically brilliant candidate who cannot explain their thinking, or who blames everyone else, gets rejected here.`},
+ {t:`analogy`,h:`Think of it like a movie audition. The director already knows you can act (technical round). Now they want to see if you can work with the other actors. They ask about your past roles, not to judge the movie, but to judge <b>you</b> in the role.`},
+ {t:`p`,h:`<h2>The STAR method: your anti-rambling framework</h2>`},
+ {t:`steps`,items:[
+   [`S = Situation.`,` Set the scene in 2 sentences. What was happening? "In my last project, we had a payment service handling 50K transactions daily."  <b>ADHD tip:</b> Write these down before the interview. The hardest part is remembering concrete examples on the spot.`],
+   [`T = Task.`,` What was YOUR responsibility? Not the team's, yours. "I was responsible for the payment gateway integration."  <b>Keep it one sentence.</b>`],
+   [`A = Action.`,` What did YOU do? This is the main part (60% of your answer). Be specific: "I proposed using an idempotency key pattern, wrote the retry logic, and set up monitoring dashboards."  <b>ADHD tip:</b> Use "I did" not "we did". The interviewer wants to hear about you.`],
+   [`R = Result.`,` What happened? Use numbers. "Payment failures dropped from 2.3% to 0.1% over two months, saving approximately ₹15 lakhs per month in failed transactions."  <b>Always end with a number or a concrete outcome.</b>`]]},
+ {t:`remember`,h:`Prepare 5-7 stories before the interview. Each story should cover multiple question types. A "conflict with a teammate" story can also answer "tell me about a challenge" and "how do you handle disagreements". You do not need a different story for every question.`},
+ {t:`p`,h:`<h2>ADHD-specific interview tips</h2>`},
+ {t:`cards`,items:[
+   {h:`Write it down`,b:`Before the interview, write your 5 STAR stories on paper. Read them twice. Your brain struggles with on-the-spot recall, but recognition is much easier than retrieval. Having them written primes your memory.`},
+   {h:`Time your answers`,b:`Practice each answer with a timer. STAR should take 2-3 minutes, never more. Set a mental alarm: if you have been talking for more than a minute without getting to the Action part, you are rambling. <b>Say "Let me get to the point" and jump to Action.</b>`},
+   {h:`Pause before answering`,b:`It is completely fine to say "Let me think about that for a moment." Take 5 seconds. This prevents the ADHD impulse to start talking before you know where you are going. The interviewer respects a thoughtful pause.`},
+   {h:`Bring notes`,b:`For video calls: have your STAR stories open on a notepad. For in-person: a small card in your pocket is fine. Nobody minds. It shows preparation, not weakness.`}]}
+]},
+
+/* ---------- 2 ---------- */
+{id:`lesson-2`,track:`behavioral`,trackName:`Behavioral Round`,title:`The 15 questions that get asked every time, with scripts`,min:18,
+ promise:`You will face some version of these 15 questions. For each one, here is a script template you can fill with your own story.`,
+ blocks:[
+ {t:`p`,h:`<h2>About yourself</h2>`},
+ {t:`plain`,h:`<b>"Tell me about yourself."</b> This is not a biography. It is a 90-second pitch: (1) Current role and what you do, (2) One achievement from recent work, (3) Why you are here (what you are looking for). Template: "I am a backend developer with [X years] at [company]. Recently I [achievement]. I am looking for a role where I can [what you want]." Keep it under 2 minutes.`},
+ {t:`plain`,h:`<b>"Why are you leaving your current job?"</b> Never badmouth your current employer. Focus on what you want MORE of, not what you want LESS of. Template: "I have learned a lot at [company], but I am looking for [scale / technical depth / ownership / a product I am passionate about]. Your team works on [specific thing] which excites me because [reason]." Even if the real answer is "my manager is terrible", reframe it as "I want to work in an environment with more technical mentorship."  `},
+ {t:`plain`,h:`<b>"Where do you see yourself in 5 years?"</b> Be honest but frame it in terms of growth, not titles. Template: "I want to deepen my skills in [distributed systems / system design / tech leadership] and eventually be the person who can own the architecture of a product. I am more interested in impact than titles." This works because it shows ambition without sounding like you will leave in 6 months.`},
+ {t:`p`,h:`<h2>About conflict and teamwork</h2>`},
+ {t:`plain`,h:`<b>"Tell me about a conflict with a teammate."</b> Always end with how you resolved it and what you learned. Never say "I was right and they were wrong." Template (STAR): "A colleague and I disagreed about [technical decision]. I listened to their concerns, proposed a small POC to test both approaches, and the data showed [result]. We went with [approach] and the relationship was stronger for it."  `},
+ {t:`plain`,h:`<b>"Tell me about a time you had to push back on a decision."</b> Shows spine and diplomacy. Template: "My manager wanted to skip unit tests to hit a deadline. I gathered data: our last hotfix cost us 3 days. I proposed we write tests for the critical path only, saving time while reducing risk. We did that, and the release had zero production issues."  `},
+ {t:`plain`,h:`<b>"Tell me about a time you helped a struggling colleague."</b> Shows empathy and leadership. Keep it concrete: "A new team member was stuck on [X]. I paired with them for 2 hours, helped them understand [concept], and suggested they read [resource]. Within two weeks they were contributing independently."  `},
+ {t:`p`,h:`<h2>About challenges and failures</h2>`},
+ {t:`plain`,h:`<b>"Tell me about your biggest failure."</b> This is a trust question. If you say "I have never failed", they will not believe you. Pick a real mistake, own it, and emphasize what you learned. Template: "I deployed a database migration without testing it on a staging replica. It locked a table for 15 minutes in production. After that, I created a migration checklist that the team still uses. I learned to never skip the staging step, no matter how small the change seems."  `},
+ {t:`plain`,h:`<b>"Tell me about a time you worked under tight deadlines."</b> Template: "We had to deliver [feature] in 2 weeks instead of 4. I broke it into must-haves and nice-to-haves, dropped two non-essential features, and worked with the PM to set the right expectations with stakeholders. We shipped the core on time and added the extras in the next sprint."  `},
+ {t:`plain`,h:`<b>"What is a project you are most proud of?"</b> Pick something with measurable impact. Template: "I redesigned the [X] service. Before: 2-second response time, 5% error rate. After: 200ms response time, 0.1% error rate. The key was [specific technical decision]. I am proud because it directly improved the user experience and I owned it end to end."  `},
+ {t:`p`,h:`<h2>About technical decisions</h2>`},
+ {t:`plain`,h:`<b>"How do you decide between two technologies?"</b> Template: "I evaluate based on (1) team familiarity — can we maintain it?, (2) community and documentation — is help available?, (3) fit for the problem — does it solve our specific constraint?, and (4) operational cost — can we run it at our scale? I recently chose [X over Y] because [specific reason]."  `},
+ {t:`plain`,h:`<b>"How do you handle technical debt?"</b> Template: "I document it, estimate the cost of not fixing it, and pitch it as part of sprint planning. I do not let it pile up silently. In my last project, I allocated 20% of each sprint to tech debt and reduced our build time from 15 minutes to 3 minutes over a quarter."  `},
+ {t:`p`,h:`<h2>About you as a person</h2>`},
+ {t:`plain`,h:`<b>"What is your weakness?"</b> Name a real one (not "I work too hard") and show what you are doing about it. Template: "I tend to over-engineer solutions — I want to build the perfect system instead of the simplest one that works. I have learned to ask myself 'is this complexity paying for itself?' and I now prototype quickly before building the full thing."  `},
+ {t:`plain`,h:`<b>"What do you do when you disagree with your manager?"</b> Template: "I bring data, not opinions. If my manager wants to do X and I think Y is better, I say 'Here is a quick analysis of both options. X has [pros/cons], Y has [pros/cons]. I recommend Y because [data]. But I will commit to whichever direction you choose.' If they still pick X, I commit fully and do not undermine the decision."  `},
+ {t:`remember`,h:`<b>The golden rule:</b> every answer should end with what you learned or how the situation was resolved positively. Never end on a negative note. Even failure stories must end with growth.`}
+]},
+
+/* ---------- 3 ---------- */
+{id:`lesson-3`,track:`behavioral`,trackName:`Behavioral Round`,title:`Salary negotiation: the conversation most devs are afraid of`,min:12,
+ promise:`You can gain 20-40% more by negotiating well. This lesson gives you the exact scripts.`,
+ blocks:[
+ {t:`p`,h:`<h2>Rule 1: Never say a number first</h2>`},
+ {t:`plain`,h:`When HR asks "What is your expected CTC?", do not give a number. The moment you say "15 LPA", they anchor on it. If their budget was 20 LPA, you just lost 5 lakhs. Instead, say: "I am flexible on compensation. I would rather understand the full offer — base, bonus, stock, benefits — and then see if it works for both of us. What is the range for this role?"  `},
+ {t:`plain`,h:`If they insist, give a range, not a number. Research the market first (Glassdoor, Levels.fyi, AmbitionBox, friends in similar roles). Say: "Based on my experience and the market, I would expect somewhere in the range of [X to Y]. But I am more interested in the right role than squeezing a few lakhs."  `},
+ {t:`p`,h:`<h2>Rule 2: Negotiate after the offer, not before</h2>`},
+ {t:`plain`,h:`Once they give you a written offer, you have all the leverage. They have invested time and money in interviewing you. They have decided you are the one. This is the moment to negotiate. Before the offer, you are one of many candidates. After the offer, you are THE candidate.`},
+ {t:`p`,h:`<h2>Rule 3: Negotiate on total compensation, not just base</h2>`},
+ {t:`cards`,items:[
+   {h:`Base salary`,b:`The fixed monthly amount. Negotiate this first because everything else (PF, bonus) is usually a percentage of base.`},
+   {h:`Joining bonus`,b:`A one-time amount. Easier for companies to give because it does not create a recurring cost. Ask for this if the base is firm.`},
+   {h:`Stock / ESOP`,b:`For startups, ask about vesting schedule (typically 4 years with a 1-year cliff), strike price, and the company's last valuation. ESOPs at an early-stage startup may be worth nothing.`},
+   {h:`Notice period buyout`,b:`If your current notice period is 2-3 months, the new company may pay your current employer to release you early. Ask for it.`}]},
+ {t:`p`,h:`<h2>The negotiation script</h2>`},
+ {t:`steps`,items:[
+   [`Receive the offer.`,` Say "Thank you, I am excited about this role. I would like a couple of days to review the details." Never accept or negotiate on the spot.`],
+   [`Prepare your counter.`,` Compare the offer to market data. Identify what you want more of (base, bonus, stock, flexibility). Prepare your justification.`],
+   [`Make the ask.`,` "Thank you for the offer. I am very excited about joining. Based on my [X years of experience / specific skills / competing offer], I was hoping the base could be closer to [Y]. Is there flexibility there?" Be specific and polite.`],
+   [`Handle pushback.`,` If they say the base is firm: "I understand. Would it be possible to add a signing bonus of [X] to bridge the gap?" Or: "Could we revisit the base after 6 months based on performance, with a guaranteed review?" Always have a fallback ask.`],
+   [`Accept gracefully.`,` Once you agree, confirm everything in writing. "Thank you, I am thrilled to join. Could you please send the revised offer letter?" Move fast — do not leave them waiting.`]]},
+ {t:`mistake`,h:`Threatening to leave or mentioning competing offers aggressively. Say "I have another offer" only if it is true, and frame it as "I am considering multiple options and want to make the best decision." Never use it as a weapon. Companies talk to each other.`},
+ {t:`remember`,h:`The best time to negotiate is when you have multiple offers. Apply broadly, interview in parallel, and try to get offers at the same time. Having options is the strongest negotiation position.`},
+ {t:`check`,q:`HR asks "What is your current CTC?" — you are earning 12 LPA but the market rate for your level is 18-22 LPA. What do you say?`,a:`"My current compensation is 12 LPA, but I believe the market rate for a developer with my experience in [your tech stack] is in the 18-22 LPA range. I am looking for an offer that reflects the market value and the value I will bring to your team." If they anchor on your current CTC, say: "My current compensation reflects a different role and market. I would like to be compensated based on the role I am joining, not the one I am leaving." In India, some states are moving to ban asking for current CTC, but most companies still ask.`}
+]},
+
+/* ---------- 4 ---------- */
+{id:`lesson-4`,track:`behavioral`,trackName:`Behavioral Round`,title:`Your STAR story worksheet`,min:10,
+ promise:`Fill in this worksheet before your interview. Having it on paper removes the "I cannot think of an example" freeze.`,
+ blocks:[
+ {t:`plain`,h:`You need 5-7 prepared stories. Each story can answer multiple question types. Here are the categories and what each story should cover. <b>Open a note-taking app now and write your stories while reading this lesson.</b>`},
+ {t:`p`,h:`<h2>Story 1: A technical achievement you are proud of</h2>`},
+ {t:`plain`,h:`<b>Covers:</b> "Tell me about a project you are proud of", "What is your biggest achievement?", "Tell me about a time you solved a hard problem."<br><b>Situation:</b> What was the system/project?<br><b>Task:</b> What was your specific role?<br><b>Action:</b> What did you DO (be specific: designed, built, optimized, proposed)?<br><b>Result:</b> Numbers. Latency went from X to Y. Error rate dropped. Revenue increased. Users grew.`},
+ {t:`p`,h:`<h2>Story 2: A conflict or disagreement</h2>`},
+ {t:`plain`,h:`<b>Covers:</b> "Conflict with a teammate", "Pushed back on a decision", "Disagreed with your manager."<br><b>Key:</b> Show that you listened first, used data to make your case, and the relationship survived (or improved). Never say you were right and they were wrong, even if that is true.`},
+ {t:`p`,h:`<h2>Story 3: A failure or mistake</h2>`},
+ {t:`plain`,h:`<b>Covers:</b> "Tell me about a failure", "A time something went wrong", "What would you do differently?"<br><b>Key:</b> Own the mistake completely. Do not share blame. Then show what you learned and what you changed. The lesson must be concrete (not "I learned to be more careful" but "I created a deployment checklist that the team still uses").`},
+ {t:`p`,h:`<h2>Story 4: Working under pressure</h2>`},
+ {t:`plain`,h:`<b>Covers:</b> "Tight deadlines", "Crisis situation", "Production outage", "How do you prioritize?"<br><b>Key:</b> Show calm decision-making. How you triaged, what you cut, how you communicated with stakeholders. Numbers help: "shipped in 2 weeks instead of 4 by cutting scope to 3 must-have features."  `},
+ {t:`p`,h:`<h2>Story 5: Helping or mentoring someone</h2>`},
+ {t:`plain`,h:`<b>Covers:</b> "Leadership", "Mentoring a junior", "Helping a struggling teammate."<br><b>Key:</b> Shows you are not just a coder, you make others better. Even if you are not a "tech lead", pairing with a new joiner or reviewing code thoughtfully counts.`},
+ {t:`p`,h:`<h2>Story 6: A technical decision</h2>`},
+ {t:`plain`,h:`<b>Covers:</b> "How do you choose between technologies?", "Tell me about a time you had to make a trade-off."<br><b>Key:</b> Show your decision framework (team familiarity, community support, fit for the problem, operational cost). Give a specific example.  `},
+ {t:`p`,h:`<h2>Story 7: Taking initiative</h2>`},
+ {t:`plain`,h:`<b>Covers:</b> "Tell me about a time you went beyond your job description", "What improvements have you made?"<br><b>Key:</b> Show ownership. Something you did without being asked: automated a process, documented a system, proposed a tool, fixed a recurring bug that everyone tolerated.  `},
+ {t:`remember`,h:`<b>Print these stories before your interview.</b> Read them once the night before and once in the morning. For video interviews, keep them on a sticky note next to your screen. For in-person, review them in the waiting area. The goal is not to memorize them word-for-word, but to have the key details fresh so you do not freeze.`},
+ {t:`check`,q:`You are asked "Tell me about a time you failed" and your mind goes blank. What do you do?`,a:`Say: "Let me think about that for a moment." Take 5 seconds. If still blank, use the production incident story (everyone has one): "In [year], I deployed [change] to production without adequate testing. It caused [issue] for [duration]. I fixed it by [action]. After that, I implemented [prevention measure]. It taught me to never skip [specific step]." Even a small incident works. The interviewer cares about honesty and learning, not the size of the failure.`}
+]}
+];
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+function fmt(n){
+  if(n>=1e9)return (n/1e9).toFixed(1)+' B';
+  if(n>=1e6)return (n/1e6).toFixed(1)+' M';
+  if(n>=1e3)return (n/1e3).toFixed(1)+' K';
+  return n<10?n.toFixed(1):String(Math.round(n));
+}
+function fmtBytes(n){var u=['B','KB','MB','GB','TB','PB'],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<10?n.toFixed(1):Math.round(n))+' '+u[i]}
+
+function renderBlock(b,host){
+  var n;
+  switch(b.t){
+  case 'p': host.appendChild(el('div','sec',b.h));break;
+  case 'plain': n=el('div','box');n.appendChild(el('div','label','In plain words'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'analogy': n=el('div','box plain');n.appendChild(el('div','label','Picture it'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'mistake': n=el('div','box mistake');n.appendChild(el('div','label','Common mistake'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'remember': n=el('div','box remember');n.appendChild(el('div','label','Remember this'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'steps':
+    n=el('ol','steps');
+    b.items.forEach(function(s){var li=el('li',null,'<div><b>'+s[0]+'</b>'+s[1]+'</div>');n.appendChild(li)});
+    host.appendChild(n);break;
+  case 'two':
+    n=el('div','two');
+    [b.a,b.b].forEach(function(x){n.appendChild(el('div',null,'<div class="h">'+x.h+'</div><p>'+x.b+'</p>'))});
+    host.appendChild(n);break;
+  case 'cards':
+    n=el('div','cards');
+    b.items.forEach(function(c){
+      n.appendChild(el('div','card','<h3>'+c.h+'</h3>'+(c.pic?'<div class="pic">'+c.pic+'</div>':'')+'<p>'+c.b+'</p>'+(c.small?'<p class="small">'+c.small+'</p>':'')));
+    });
+    host.appendChild(n);break;
+  case 'code':
+    n=el('div','sec');
+    var cap=el('div','cap'+(b.bad?' bad':'')+(b.good?' good':''),b.cap||'');
+    if(b.use)cap.className+=' use';
+    var pre=document.createElement('pre');pre.textContent=b.code;if(b.use)pre.className='use';
+    n.appendChild(cap);n.appendChild(pre);host.appendChild(n);break;
+  case 'check':
+    n=el('div','check');
+    n.appendChild(el('div','label','Check yourself'));
+    n.appendChild(el('p','q',b.q));
+    var btn=el('button','reveal','Think, then show the answer');btn.type='button';
+    var ans=el('div','ans',b.a);ans.hidden=true;
+    btn.addEventListener('click',function(){ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'Think, then show the answer':'Hide the answer'});
+    n.appendChild(btn);n.appendChild(ans);host.appendChild(n);break;
+  case 'qbank': host.appendChild(buildQbank(b.items));break;
+  case 'diagram': host.appendChild(buildDiagram(b));break;
+  case 'links':
+    n=el('div','links');
+    b.items.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent=x[0];n.appendChild(a)});
+    host.appendChild(n);break;
+  case 'calc': host.appendChild(buildCalc());break;
+  case 'stages': host.appendChild(buildStages());break;
+  case 'drill': host.appendChild(buildDrill());break;
+  }
+}
+
+function buildCalc(){
+  var box=el('div','check');
+  box.appendChild(el('div','label','Try it'));
+  box.appendChild(el('p',null,'Change the numbers and watch what moves. Start with the example from above.'));
+  box.appendChild(el('div','fields',
+    '<div class="field"><label for="c-dau">Daily users (millions)</label><input id="c-dau" type="number" min="0" step="any" value="10"></div>'+
+    '<div class="field"><label for="c-act">Actions per user per day</label><input id="c-act" type="number" min="0" step="any" value="20"></div>'+
+    '<div class="field"><label for="c-rpw">Reads for every 1 write</label><input id="c-rpw" type="number" min="0" step="any" value="10"></div>'));
+  var out=el('div','out');out.setAttribute('aria-live','polite');box.appendChild(out);
+  var msg=el('div','box');box.appendChild(msg);
+  function num(id){var v=parseFloat(box.querySelector(id).value);return isFinite(v)&&v>=0?v:0}
+  function run(){
+    var dau=num('#c-dau')*1e6,act=num('#c-act'),rpw=num('#c-rpw');
+    var day=dau*act,avg=day/86400,pk=avg*3,w=pk/(rpw+1),r=pk-w;
+    var data=day/(rpw+1)*1000*365;
+    out.innerHTML=
+      '<div><span>Requests per day</span><b>'+fmt(day)+'</b></div>'+
+      '<div><span>Average per second</span><b>'+fmt(avg)+'</b></div>'+
+      '<div><span>Busy-hour per second (x3)</span><b>'+fmt(pk)+'</b></div>'+
+      '<div><span>Reads per second at peak</span><b>'+fmt(r)+'</b></div>'+
+      '<div><span>Writes per second at peak</span><b>'+fmt(w)+'</b></div>'+
+      '<div><span>New data per year (1 KB per write)</span><b>'+fmtBytes(data)+'</b></div>';
+    var m;
+    if(r<1000&&w<500)m='<b>What this means:</b> one well-tuned database can handle this. Keep it simple.';
+    else if(r<10000)m='<b>What this means:</b> reads are the pressure. Add a cache and maybe read replicas.';
+    else m='<b>What this means:</b> reads are very high. You need a cache layer, and likely a CDN for static files.';
+    if(w>=5000)m+=' Writes are high too, so think about a queue and splitting the data.';
+    msg.innerHTML='<p>'+m+'</p>';
+  }
+  box.addEventListener('input',run);run();
+  return box;
+}
+
+function buildStages(){
+  var wrap=el('div','sec'),sel=2;
+  var row=el('div','row');wrap.appendChild(row);
+  var panel=el('div','check');panel.setAttribute('aria-live','polite');wrap.appendChild(panel);
+  function draw(){
+    Array.prototype.forEach.call(row.children,function(b,i){b.setAttribute('aria-pressed',i===sel?'true':'false')});
+    var s=STAGES[sel];
+    panel.innerHTML='<div><div class="label">What hurts</div><p>'+s.hurt+'</p></div>'+
+      '<div><div class="label">The fix</div><p>'+s.fix+'</p></div>'+
+      '<div><div class="label">What the fix costs</div><p>'+s.cost+'</p></div>';
+  }
+  STAGES.forEach(function(s,i){
+    var b=el('button','stage',s.l);b.type='button';
+    b.addEventListener('click',function(){sel=i;draw()});row.appendChild(b);
+  });
+  draw();return wrap;
+}
+
+function buildDiagram(b){
+  var spec=b.d,NS='http://www.w3.org/2000/svg';
+  function s(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+  var W=spec.w||420,byId={};
+  spec.nodes.forEach(function(n){
+    var hdr=n.k==='state'?34:(n.k==='note'?0:(n.s?38:28));
+    var ml=n.m?n.m.length:0;
+    if(n.k==='state')n.h=34;
+    else if(n.k==='note')n.h=ml*14+14;
+    else n.h=hdr+(ml?10+14*ml:0);
+    n.hdr=hdr;byId[n.id]=n;
+  });
+  var H=0;spec.nodes.forEach(function(n){H=Math.max(H,n.y+n.h)});H+=14;
+  var svg=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':spec.alt||''});
+  var defs=s('defs',{});
+  function marker(id,w,h,rx,ry,child){
+    var m=s('marker',{id:id,viewBox:'0 0 '+w+' '+h,refX:rx,refY:ry,markerWidth:w,markerHeight:h,markerUnits:'userSpaceOnUse',orient:'auto'});
+    m.appendChild(child);defs.appendChild(m);
+  }
+  var uid='m'+Math.floor(Math.random()*1e6);
+  marker(uid+'t',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-tri'}));
+  marker(uid+'o',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11','class':'mk-open'}));
+  marker(uid+'f',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-fill'}));
+  marker(uid+'d',14,12,0,6,s('path',{d:'M1,6 L7,1 L13,6 L7,11 z','class':'mk-tri'}));
+  svg.appendChild(defs);
+  function clip(n,tx,ty){
+    var cx=n.x+n.w/2,cy=n.y+n.h/2,dx=tx-cx,dy=ty-cy;
+    if(dx===0&&dy===0)return [cx,cy];
+    var t=Math.min(dx!==0?(n.w/2)/Math.abs(dx):1e9,dy!==0?(n.h/2)/Math.abs(dy):1e9);
+    return [cx+dx*t,cy+dy*t];
+  }
+  spec.edges.forEach(function(e){
+    var A=byId[e.a],B=byId[e.b];
+    var ax=A.x+A.w/2,ay=A.y+A.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
+    var dx=bx-ax,dy=by-ay,len=Math.sqrt(dx*dx+dy*dy)||1,o=e.o||0;
+    var nx=-dy/len*o,ny=dx/len*o;
+    var p1=clip(A,bx+nx,by+ny),p2=clip(B,ax+nx,ay+ny);
+    p1=[p1[0]+nx,p1[1]+ny];p2=[p2[0]+nx,p2[1]+ny];
+    var k=e.k||'arrow',dash=(k==='implements'||k==='uses');
+    var line=s('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],'class':'dg-e'+(dash?' dash':'')});
+    if(k==='extends'||k==='implements')line.setAttribute('marker-end','url(#'+uid+'t)');
+    else if(k==='uses')line.setAttribute('marker-end','url(#'+uid+'o)');
+    else if(k==='has'){line.setAttribute('marker-start','url(#'+uid+'d)');line.setAttribute('marker-end','url(#'+uid+'o)')}
+    else line.setAttribute('marker-end','url(#'+uid+'f)');
+    svg.appendChild(line);
+    if(e.l){
+      var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,lw=e.l.length*5.6+10;
+      svg.appendChild(s('rect',{x:mx-lw/2,y:my-8,width:lw,height:15,rx:3,'class':'dg-lb'}));
+      svg.appendChild(s('text',{x:mx,y:my+3.5,'class':'dg-l'},e.l));
+    }
+  });
+  spec.nodes.forEach(function(n){
+    var cls=n.k==='iface'?'dg-if':(n.k==='state'?'dg-st':(n.k==='note'?'dg-note':'dg-box'));
+    svg.appendChild(s('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:n.k==='state'?17:6,'class':cls}));
+    if(n.k==='note'){
+      (n.m||[]).forEach(function(l,i){svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+16+i*14,'class':'dg-n'},l))});
+      return;
+    }
+    if(n.s)svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+15,'class':'dg-s'},'«'+n.s+'»'));
+    svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+(n.k==='state'?22:(n.s?31:19)),'class':'dg-t'},n.t));
+    if(n.m&&n.m.length){
+      svg.appendChild(s('line',{x1:n.x,y1:n.y+n.hdr,x2:n.x+n.w,y2:n.y+n.hdr,'class':'dg-sep'}));
+      n.m.forEach(function(l,i){svg.appendChild(s('text',{x:n.x+8,y:n.y+n.hdr+6+(i+1)*14-3,'class':'dg-m'},l))});
+    }
+  });
+  var wrap=el('div','diagram');
+  wrap.appendChild(svg);
+  if(b.cap)wrap.appendChild(el('p','dcap',b.cap));
+  return wrap;
+}
+
+function buildQbank(items){
+  var wrap=el('div');
+  items.forEach(function(q){
+    var d=document.createElement('details');d.className='q';
+    var s=document.createElement('summary');
+    s.innerHTML='<span class="qleft"><span>'+q.n+'</span><span class="pill">'+q.tag+'</span></span>';
+    d.appendChild(s);
+    var b=el('div','qbody');
+    b.appendChild(el('p','where','<b>Seen in:</b> '+q.where));
+    b.appendChild(el('div','qsec','<div class="label">The question</div><p>'+q.ask+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">What matters most</div><p>'+q.quality+'</p>'));
+    var st=el('div','qsec','<div class="label">Walk through it</div>');
+    var ol=el('ol','steps');
+    q.steps.forEach(function(x){ol.appendChild(el('li',null,'<div><b>'+x[0]+'</b>'+x[1]+'</div>'))});
+    st.appendChild(ol);b.appendChild(st);
+    if(q.code){
+      var c=el('div','qsec');
+      c.appendChild(el('div','cap',q.code.cap));
+      var pre=document.createElement('pre');pre.textContent=q.code.code;c.appendChild(pre);
+      if(q.code.use){
+        c.appendChild(el('div','cap use','How it is used'));
+        var p2=document.createElement('pre');p2.className='use';p2.textContent=q.code.use;c.appendChild(p2);
+      }
+      b.appendChild(c);
+    }
+    b.appendChild(el('div','qsec','<div class="label">Trade-offs to say out loud</div><p>'+q.trade+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">Follow-ups to expect</div><p>'+q.follow+'</p>'));
+    d.appendChild(b);wrap.appendChild(d);
+  });
+  return wrap;
+}
+
+var P={lld:['Design a parking lot','Design an elevator system','Design Splitwise (shared expenses)','Design a library system','Design a vending machine','Design an LRU cache','Design a chess game','Design an ATM','Design a movie ticket booking system','Design a logging framework'],
+ hld:['Design a URL shortener','Design a news feed','Design a chat application','Design a video streaming service','Design a ride-hailing app','Design a notification system','Design a web crawler','Design search autocomplete','Design a payment system','Design a ticket booking system']};
+var timerState={remaining:1200,running:false,endAt:0,id:null};
+function buildDrill(){
+  var box=el('div','check'),kind='lld',cur='';
+  box.appendChild(el('div','label','Today\'s drill'));
+  var pill=el('span','pill','LLD');var pw=el('div');pw.appendChild(pill);box.appendChild(pw);
+  var prompt=el('p',null,'');prompt.style.cssText='font:600 1.2rem/1.4 var(--font-display)';box.appendChild(prompt);
+  var r1=el('div','row');
+  var bl=el('button','reveal','New LLD prompt'),bh=el('button','reveal','New HLD prompt');bl.type=bh.type='button';
+  r1.appendChild(bl);r1.appendChild(bh);box.appendChild(r1);
+  var time=el('div','timer','20:00');box.appendChild(time);
+  var phase=el('p',null,'Ready when you are.');box.appendChild(phase);
+  var r2=el('div','row');
+  var st=el('button','btn','Start'),rs=el('button','btn ghost','Reset');st.type=rs.type='button';
+  r2.appendChild(st);r2.appendChild(rs);box.appendChild(r2);
+  function pick(k){kind=k;var l=P[k],p=cur;while(p===cur)p=l[Math.floor(Math.random()*l.length)];cur=p;prompt.textContent=p;pill.textContent=k.toUpperCase()}
+  function render(){
+    var rem=timerState.remaining,m=Math.floor(rem/60),s=rem%60;
+    time.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    var el_=1200-rem,txt;
+    if(rem<=0)txt='Time. Now write one line: what did I skip or hand-wave?';
+    else if(!timerState.running&&el_===0)txt='Ready when you are. Talk out loud.';
+    else if(el_<300)txt='Clarify: ask questions, pick three must-haves and one key quality.';
+    else if(el_<900)txt=kind==='lld'?'Model: nouns, verbs, who owns what, what will change.':'Model: numbers, the two actions, smallest design, what breaks first.';
+    else txt='Stress and trade: two users at once, a new requirement, then the template sentence.';
+    phase.textContent=txt;
+    st.textContent=timerState.running?'Pause':(rem<=0||rem===1200?'Start':'Resume');
+  }
+  function tick(){
+    timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-Date.now())/1000));
+    if(timerState.remaining<=0){timerState.running=false;clearInterval(timerState.id);timerState.id=null}
+    render();
+  }
+  st.addEventListener('click',function(){
+    if(timerState.running){timerState.running=false;clearInterval(timerState.id);timerState.id=null;render();return}
+    if(timerState.remaining<=0)timerState.remaining=1200;
+    timerState.running=true;timerState.endAt=Date.now()+timerState.remaining*1000;
+    timerState.id=setInterval(tick,500);render();
+  });
+  rs.addEventListener('click',function(){timerState.running=false;clearInterval(timerState.id);timerState.id=null;timerState.remaining=1200;render()});
+  bl.addEventListener('click',function(){pick('lld');render()});
+  bh.addEventListener('click',function(){pick('hld');render()});
+  pick('lld');render();
+  return box;
+}
+
+/* ================= PAGE ================= */
+var cur=0;
+function idx(){
+  var h=(location.hash||'').replace('#','');
+  for(var i=0;i<L.length;i++)if(L[i].id===h)return i;
+  return 0;
+}
+function drawList(){
+  var host=$('#list');host.innerHTML='';
+  var last='';
+  L.forEach(function(l,i){
+    if(l.trackName!==last){last=l.trackName;host.appendChild(el('h3',null,l.trackName))}
+    var a=document.createElement('a');a.href='#'+l.id;
+    if(i===cur)a.setAttribute('aria-current','page');
+    a.innerHTML='<span class="n">'+(i+1)+'</span><span>'+l.title+'</span><span class="'+(done[l.id]?'tick':'min')+'">'+(done[l.id]?'&#10003; done':l.min+' min')+'</span>';
+    a.addEventListener('click',function(){closeList()});
+    host.appendChild(a);
+  });
+}
+function closeList(){$('#list').classList.remove('open');$('#menu-btn').setAttribute('aria-expanded','false')}
+$('#menu-btn').addEventListener('click',function(){
+  var o=$('#list').classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');
+});
+function meter(){
+  var n=0;L.forEach(function(l){if(done[l.id])n++});
+  $('#meter').style.width=Math.round(n/L.length*100)+'%';
+}
+function draw(){
+  cur=idx();
+  var l=L[cur];
+  document.body.setAttribute('data-track',l.track);
+  $('#where').textContent='Lesson '+(cur+1)+' of '+L.length+' · '+l.trackName;
+  var host=$('#lesson');host.innerHTML='';
+  var head=el('div');
+  head.appendChild(el('div','kicker',l.trackName+' · about '+l.min+' minutes'));
+  head.appendChild(el('h1',null,l.title));
+  head.appendChild(el('p','promise',l.promise));
+  host.appendChild(head);
+  l.blocks.forEach(function(b){renderBlock(b,host)});
+  var dr=el('label','done-row');
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[l.id];
+  cb.addEventListener('change',function(){if(cb.checked)done[l.id]=1;else delete done[l.id];save();meter();drawList()});
+  dr.appendChild(cb);dr.appendChild(el('span',null,'I finished this lesson'));
+  host.appendChild(dr);
+  var nav=el('div','nav');
+  var pv=el('button','btn ghost','Previous');pv.type='button';pv.disabled=cur===0;
+  var nx=el('button','btn',cur===L.length-1?'Back to lesson 1':'Next lesson');nx.type='button';
+  pv.addEventListener('click',function(){if(cur>0)location.hash=L[cur-1].id});
+  nx.addEventListener('click',function(){location.hash=L[cur===L.length-1?0:cur+1].id});
+  nav.appendChild(pv);nav.appendChild(nx);host.appendChild(nav);
+  meter();drawList();
+}
+window.addEventListener('hashchange',function(){draw();window.scrollTo(0,0)});
+draw();
+})();
+</script>

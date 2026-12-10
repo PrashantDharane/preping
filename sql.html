@@ -1,0 +1,902 @@
+<title>SQL Mastery Course</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F6F5F1; --surface:#FFFFFF; --surface-2:#EDEBE4; --fg:#1D2530; --muted:#556170; --line:#DAD7CD;
+  --start:#4B3FA8; --lld:#0B6B6A; --hld:#244A8F; --practice:#9A4A12; --bank:#8A2D63; --pat:#3F6B1F;
+  --accent:var(--start);
+  --start-soft:#E7E4F7; --bank-soft:#F6E1EE; --pat-soft:#E3F0D3; --accent-soft:var(--start-soft); --lld-soft:#D9EFED; --hld-soft:#E0E8F8; --practice-soft:#F8E6D6;
+  --good:#17794A; --good-soft:#DCF2E6; --bad:#B3261E; --bad-soft:#FBE2DF; --warn-soft:#FBEBCD; --warn:#8A4B00;
+  --code-bg:#F0EEE7; --on-accent:#FFFFFF;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+    --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+    --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+    --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+    --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+  --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+  --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+  --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+  --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+}
+body[data-track="start"]{--accent:var(--start);--accent-soft:var(--start-soft)}
+body[data-track="lld"]{--accent:var(--lld);--accent-soft:var(--lld-soft)}
+body[data-track="hld"]{--accent:var(--hld);--accent-soft:var(--hld-soft)}
+body[data-track="practice"]{--accent:var(--practice);--accent-soft:var(--practice-soft)}
+body[data-track="bank"]{--accent:var(--bank);--accent-soft:var(--bank-soft)}
+body[data-track="patterns"]{--accent:var(--pat);--accent-soft:var(--pat-soft)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.75 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+p{margin:0}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-block:0 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:12px}
+.bar .where{flex:1;min-width:0;font:500 .85rem var(--font-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem}
+body[data-track="sql"]{--accent:var(--practice);--accent-soft:var(--practice-soft)}
+.homelink{color:var(--accent);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 4px}
+.meter{height:4px;background:var(--surface-2)}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* lesson list */
+.list{display:none;padding:16px 0 8px}
+.list.open{display:block}
+.list h3{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.list a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--fg);font-size:.98rem}
+.list a:hover{background:var(--surface-2)}
+.list a[aria-current="page"]{background:var(--surface);border:1px solid var(--line)}
+.list .n{font:500 .8rem var(--font-mono);color:var(--muted)}
+.list .tick{font-size:.85rem;color:var(--good)}
+.list .min{font:400 .75rem var(--font-mono);color:var(--muted)}
+
+/* lesson */
+.lesson{padding-top:36px;display:flex;flex-direction:column;gap:28px}
+.kicker{font:600 .78rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lesson h1{font-size:clamp(1.9rem,5vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.promise{color:var(--muted);font-size:1.08rem;margin-top:10px}
+.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.label{font:600 .75rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sec h2{font-size:1.3rem;font-weight:600}
+.sec p+p{margin-top:2px}
+b,strong{font-weight:600}
+.box{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;background:var(--accent-soft)}
+.box.plain{background:var(--surface);border:1px solid var(--line)}
+.box.mistake{background:var(--bad-soft)}
+.box.mistake .label{color:var(--bad)}
+.box.remember{background:var(--warn-soft)}
+.box.remember .label{color:var(--warn)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 .85rem var(--font-mono);display:grid;place-items:center;margin-top:2px}
+ol.steps b{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+.two>div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;min-width:0}
+.two .h{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{font-size:1.05rem}
+.card .pic{color:var(--accent);font-weight:600;font-size:.95rem}
+.card .small{color:var(--muted);font-size:.93rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:400 .84rem/1.6 var(--font-mono);tab-size:2}
+.cap{font:500 .75rem var(--font-mono);color:var(--muted);margin-bottom:-4px}
+.cap.bad{color:var(--bad)} .cap.good{color:var(--good)}
+.cap.use{color:var(--accent);font-weight:600}
+pre.use{border-left:3px solid var(--accent)}
+.check{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.check .q{font-weight:600}
+.reveal{align-self:flex-start;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.ans{background:var(--good-soft);border-radius:10px;padding:12px 14px}
+.ans[hidden]{display:none}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.done-row{display:flex;align-items:center;gap:10px}
+.done-row input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* calculator + timer */
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.fields{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.85rem;color:var(--muted)}
+.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 1rem var(--font-mono)}
+.out{display:flex;flex-direction:column}
+.out div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.out span{color:var(--muted);font-size:.95rem}
+.out b{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.timer{font:500 clamp(2.6rem,9vw,3.6rem)/1 var(--font-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stage{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:500 .85rem var(--font-mono)}
+.stage[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+code{font:500 .86em var(--font-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre code{padding:0;background:none}
+
+/* diagrams */
+.diagram{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.diagram svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.diagram .dcap{font-size:.88rem;color:var(--muted);text-align:center}
+.dg-box{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.2}
+.dg-if{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-st{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-note{fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:4 3}
+.dg-sep{stroke:var(--muted);stroke-width:1;opacity:.6}
+.dg-t{font:600 12.5px var(--font-display);fill:var(--fg);text-anchor:middle}
+.dg-s{font:italic 400 10px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-m{font:400 10.5px var(--font-mono);fill:var(--fg)}
+.dg-n{font:400 10.5px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-e{stroke:var(--muted);stroke-width:1.4;fill:none}
+.dg-e.dash{stroke-dasharray:5 4}
+.dg-lb{fill:var(--surface)}
+.dg-l{font:500 10.5px var(--font-body);fill:var(--fg);text-anchor:middle}
+.mk-tri{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.mk-open{fill:none;stroke:var(--muted);stroke-width:1.4}
+.mk-fill{fill:var(--muted);stroke:none}
+/* question bank */
+details.q{border:1px solid var(--line);background:var(--surface);border-radius:14px}
+details.q+details.q{margin-top:10px}
+details.q>summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 1.05rem/1.3 var(--font-display)}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary::after{content:"+";font:500 1.3rem var(--font-mono);color:var(--accent);flex:none}
+details.q[open]>summary::after{content:"\2212"}
+details.q[open]>summary{border-bottom:1px solid var(--line)}
+.qleft{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.qbody{padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.qbody .where{font-size:.9rem;color:var(--muted)}
+.qsec{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qlist{margin:0;padding-left:20px}
+.qlist li+li{margin-top:6px}
+.links{display:flex;flex-direction:column;gap:8px}
+.links a{color:var(--accent);word-break:break-word}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+
+<div class="wrap">
+  <div class="bar">
+    <a class="homelink" href="index.html">Home</a>
+    <span class="where" id="where">Lesson 1</span>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="list">All lessons</button>
+  </div>
+  <div class="meter"><i id="meter"></i></div>
+  <nav class="list" id="list" aria-label="Lessons"></nav>
+  <main class="lesson" id="lesson"></main>
+</div>
+
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var KEY='sql-v1';
+var done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+/* ================= CONTENT ================= */
+var L=[
+/* ---------- 1 ---------- */
+{id:`lesson-1`,track:`sql`,trackName:`SQL Mastery`,title:`SQL in interviews: what gets asked and why it trips people up`,min:8,
+ promise:`SQL is the one skill you cannot fake. Interviewers give you a table and ask you to write a query. This lesson maps out the territory.`,
+ blocks:[
+ {t:`plain`,h:`At senior level, you are expected to: write complex queries (JOINs, subqueries, aggregation), understand window functions, read and optimize EXPLAIN output, design schemas, and reason about transactions and locking. Many candidates freeze on window functions or cannot explain why a query is slow.`},
+ {t:`cards`,items:[
+   {h:`Schema design`,b:`Normalization, denormalization trade-offs, choosing primary keys, when to add indexes.`},
+   {h:`Query writing`,b:`JOINs (INNER, LEFT, RIGHT, CROSS), subqueries, CTEs, UNION, GROUP BY with HAVING.`},
+   {h:`Window functions`,b:`ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, running totals, moving averages. <b>This is where most candidates struggle.</b>`},
+   {h:`Performance`,b:`EXPLAIN output, index types (B-tree, hash, GIN), covering indexes, query optimization.`},
+   {h:`Transactions`,b:`ACID, isolation levels, deadlocks, optimistic vs pessimistic locking.`}]},
+ {t:`analogy`,h:`SQL is like asking questions of a librarian. The librarian (database engine) already has all the books (data) organized on shelves (tables). Your job is to ask the right question (query) clearly enough that the librarian finds the answer fast. A bad question makes the librarian scan every shelf.`},
+ {t:`remember`,h:`Practice writing queries by hand on paper or a whiteboard. In an interview, you don't have autocomplete. The muscle memory of writing <code>SELECT ... FROM ... WHERE ... GROUP BY</code> from scratch matters.`}
+]},
+
+/* ---------- 2 ---------- */
+{id:`lesson-2`,track:`sql`,trackName:`SQL Mastery`,title:`Window functions: the topic that separates juniors from seniors`,min:15,
+ promise:`Window functions are asked in almost every SQL interview. This lesson teaches all five patterns you need.`,
+ blocks:[
+ {t:`plain`,h:`A window function performs a calculation across a set of rows related to the current row, <b>without collapsing them into one</b>. Unlike GROUP BY (which gives you one row per group), a window function keeps all rows and adds a computed column.`},
+ {t:`analogy`,h:`Imagine a class test. GROUP BY is the teacher announcing "the class average is 75." A window function is the teacher writing on each student's paper: "your rank is 3rd out of 40" and "the class average is 75." Every student keeps their own row; the aggregate is added alongside.`},
+ {t:`p`,h:`<h2>Pattern 1: ROW_NUMBER, RANK, DENSE_RANK</h2>`},
+ {t:`code`,cap:`SQL: ranking employees by salary within each department`,code:`SELECT
+    department, name, salary,
+    ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC) AS row_num,
+    RANK()       OVER (PARTITION BY department ORDER BY salary DESC) AS rnk,
+    DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS dense_rnk
+FROM employees;
+
+-- For department = 'Engineering' with salaries 90K, 80K, 80K, 70K:
+-- ROW_NUMBER: 1, 2, 3, 4  (always unique, ties broken arbitrarily)
+-- RANK:       1, 2, 2, 4  (ties get same rank, next rank is skipped)
+-- DENSE_RANK: 1, 2, 2, 3  (ties get same rank, next rank is NOT skipped)`},
+ {t:`plain`,h:`<b>Interview favourite:</b> "Find the second-highest salary in each department." Use ROW_NUMBER or DENSE_RANK in a subquery, then filter.`},
+ {t:`code`,cap:`SQL: second-highest salary per department`,code:`WITH ranked AS (
+    SELECT department, name, salary,
+           DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS rnk
+    FROM employees
+)
+SELECT department, name, salary
+FROM ranked
+WHERE rnk = 2;`},
+ {t:`p`,h:`<h2>Pattern 2: LAG and LEAD</h2>`},
+ {t:`code`,cap:`SQL: compare each month's revenue with the previous month`,code:`SELECT
+    month, revenue,
+    LAG(revenue, 1)  OVER (ORDER BY month) AS prev_month,
+    revenue - LAG(revenue, 1) OVER (ORDER BY month) AS month_over_month_change,
+    LEAD(revenue, 1) OVER (ORDER BY month) AS next_month
+FROM monthly_revenue;
+
+-- LAG(col, N) looks N rows BACK
+-- LEAD(col, N) looks N rows AHEAD
+-- Both return NULL if the row does not exist`},
+ {t:`p`,h:`<h2>Pattern 3: Running totals</h2>`},
+ {t:`code`,cap:`SQL: cumulative sum of orders per customer`,code:`SELECT
+    customer_id, order_date, amount,
+    SUM(amount) OVER (
+        PARTITION BY customer_id
+        ORDER BY order_date
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS running_total
+FROM orders;
+
+-- The frame clause (ROWS BETWEEN...) defines the window
+-- UNBOUNDED PRECEDING = from the start of the partition
+-- CURRENT ROW = up to and including this row`},
+ {t:`p`,h:`<h2>Pattern 4: Moving averages</h2>`},
+ {t:`code`,cap:`SQL: 3-day moving average of sales`,code:`SELECT
+    sale_date, amount,
+    AVG(amount) OVER (
+        ORDER BY sale_date
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) AS moving_avg_3day
+FROM daily_sales;
+
+-- 2 PRECEDING + CURRENT ROW = 3 rows total`},
+ {t:`p`,h:`<h2>Pattern 5: Top-N per group</h2>`},
+ {t:`code`,cap:`SQL: top 3 products by revenue in each category`,code:`WITH ranked AS (
+    SELECT category, product_name, revenue,
+           ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC) AS rn
+    FROM products
+)
+SELECT category, product_name, revenue
+FROM ranked
+WHERE rn <= 3;`},
+ {t:`remember`,h:`The five patterns: (1) ranking with ROW_NUMBER/RANK, (2) comparing with LAG/LEAD, (3) running totals with SUM OVER, (4) moving averages with a frame clause, (5) top-N per group. These cover 90% of window function interview questions.`},
+ {t:`check`,q:`Write a query to find employees whose salary is above the average salary of their department, without using a subquery in WHERE.`,a:`<code>SELECT * FROM (SELECT *, AVG(salary) OVER (PARTITION BY department) AS dept_avg FROM employees) t WHERE salary > dept_avg;</code> — The window function calculates the department average alongside each row. Then the outer query filters. No GROUP BY needed.`}
+]},
+
+/* ---------- 3 ---------- */
+{id:`lesson-3`,track:`sql`,trackName:`SQL Mastery`,title:`EXPLAIN and query optimization: making slow queries fast`,min:14,
+ promise:`"This query takes 8 seconds, fix it" is a real interview question. This lesson teaches you to read EXPLAIN and fix the common problems.`,
+ blocks:[
+ {t:`p`,h:`<h2>How to read EXPLAIN</h2>`},
+ {t:`code`,cap:`PostgreSQL EXPLAIN output for a slow query`,code:`EXPLAIN ANALYZE
+SELECT * FROM orders WHERE customer_id = 42 AND status = 'PENDING';
+
+-- Output:
+-- Seq Scan on orders  (cost=0.00..15234.00 rows=5 width=120)
+--                     (actual time=89.234..89.312 rows=3 loops=1)
+--   Filter: ((customer_id = 42) AND (status = 'PENDING'))
+--   Rows Removed by Filter: 500000
+-- Planning Time: 0.1 ms
+-- Execution Time: 89.4 ms`},
+ {t:`steps`,items:[
+   [`Seq Scan = full table scan.`,` The database reads every single row (500K rows) and checks the filter. This is the #1 performance problem.`],
+   [`Fix: add an index.`,` <code>CREATE INDEX idx_orders_cust_status ON orders(customer_id, status);</code> Now the same query uses an Index Scan and reads only 3 rows.`],
+   [`Rows Removed by Filter.`,` If this number is large relative to the rows returned, you are scanning too much data. An index on the filter columns fixes it.`],
+   [`actual time.`,` The real execution time. Compare with the estimated cost to see if the planner's estimates are off (run ANALYZE to update statistics).`]]},
+ {t:`p`,h:`<h2>The six common slow-query patterns</h2>`},
+ {t:`cards`,items:[
+   {h:`1. Missing index`,b:`Seq Scan on a large table with a WHERE clause. Fix: index the columns in WHERE, JOIN ON and ORDER BY.`},
+   {h:`2. Index not used`,b:`You have an index but the query does not use it. Common causes: wrapping the column in a function (<code>WHERE YEAR(created_at) = 2024</code>), using <code>!=</code> or <code>NOT IN</code>, or the table is small enough that a seq scan is faster.`},
+   {h:`3. Too many rows returned`,b:`<code>SELECT *</code> when you only need 2 columns. Fix: select only what you need. A covering index can serve the query entirely from the index without touching the table.`},
+   {h:`4. N+1 query`,b:`The app runs 1 query to get users, then N queries to get each user's orders. Fix: use a JOIN or batch the IDs into one IN clause.`},
+   {h:`5. Sorting without an index`,b:`<code>ORDER BY created_at DESC</code> on a large table causes a file sort. Fix: index on <code>created_at DESC</code>.`},
+   {h:`6. Correlated subquery`,b:`A subquery that runs once per row of the outer query. Fix: rewrite as a JOIN or use a window function.`}]},
+ {t:`code`,cap:`Fix #2: function on column prevents index use`,code:`-- BAD: function on column, index on created_at is useless
+SELECT * FROM orders WHERE YEAR(created_at) = 2024;
+
+-- GOOD: rewrite as a range, index is used
+SELECT * FROM orders
+WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01';`},
+ {t:`code`,cap:`Fix #6: rewrite correlated subquery as a JOIN`,code:`-- SLOW: correlated subquery runs once per employee
+SELECT e.name, e.salary,
+    (SELECT AVG(salary) FROM employees e2 WHERE e2.department = e.department) AS dept_avg
+FROM employees e;
+
+-- FAST: JOIN with a grouped subquery (or use a window function)
+SELECT e.name, e.salary, d.dept_avg
+FROM employees e
+JOIN (SELECT department, AVG(salary) AS dept_avg FROM employees GROUP BY department) d
+  ON e.department = d.department;`},
+ {t:`p`,h:`<h2>Index types</h2>`},
+ {t:`two`,items:[
+   {h:`B-tree (default)`,b:`Good for: equality (<code>=</code>), range (<code>< > BETWEEN</code>), sorting. Handles 95% of use cases. This is what you get with <code>CREATE INDEX</code>.`},
+   {h:`Others`,b:`<b>Hash:</b> equality only, faster than B-tree for simple lookups. <b>GIN:</b> full-text search, JSONB queries, arrays. <b>GiST:</b> geometric data, ranges. For interviews, B-tree and GIN are enough.`}]},
+ {t:`plain`,h:`<b>Composite index order matters.</b> An index on <code>(customer_id, status)</code> can serve queries on <code>customer_id</code> alone, or on <code>customer_id AND status</code>, but NOT on <code>status</code> alone. Think of it like a phone book: you can find all Sharmas, or Sharma + first name Amit, but not all Amits regardless of surname.`},
+ {t:`remember`,h:`The interview shortcut: when asked "how would you optimize this query?", always say: (1) run EXPLAIN ANALYZE, (2) look for Seq Scans on large tables, (3) add indexes on WHERE/JOIN/ORDER BY columns, (4) check if functions on columns prevent index use, (5) consider a covering index. This five-step checklist covers 90% of optimization questions.`},
+ {t:`check`,q:`You have an index on (customer_id, created_at). Will this query use the index? <code>SELECT * FROM orders WHERE created_at > '2024-01-01';</code>`,a:`No. The composite index is ordered by customer_id first, then created_at within each customer_id. Without a customer_id filter, the database cannot use the index efficiently (it would have to scan every customer_id partition). You need a separate index on (created_at) for this query. This is the "leftmost prefix" rule.`}
+]},
+
+/* ---------- 4 ---------- */
+{id:`lesson-4`,track:`sql`,trackName:`SQL Mastery`,title:`Transactions, isolation levels and locking`,min:14,
+ promise:`"What happens if two users update the same row at the same time?" is a question you must answer confidently.`,
+ blocks:[
+ {t:`p`,h:`<h2>ACID in plain words</h2>`},
+ {t:`cards`,items:[
+   {h:`Atomicity`,b:`A transaction is all-or-nothing. If any part fails, the whole thing rolls back. Like a bank transfer: debit AND credit must both happen, or neither does.`},
+   {h:`Consistency`,b:`A transaction moves the database from one valid state to another. Constraints (NOT NULL, UNIQUE, FOREIGN KEY) are enforced.`},
+   {h:`Isolation`,b:`Concurrent transactions do not interfere with each other. The level of isolation is configurable (see below).`},
+   {h:`Durability`,b:`Once committed, the data survives crashes. The database writes to a write-ahead log (WAL) before confirming the commit.`}]},
+ {t:`p`,h:`<h2>Isolation levels</h2>`},
+ {t:`plain`,h:`Each level trades performance for correctness. Know all four, and know that <b>Read Committed is the PostgreSQL default</b> and <b>Repeatable Read is the MySQL InnoDB default</b>.`},
+ {t:`code`,cap:`The four isolation levels and what they prevent`,code:`-- From lowest to highest isolation:
+
+-- 1. READ UNCOMMITTED
+--    Can see uncommitted changes from other transactions (dirty reads).
+--    Almost never used in practice.
+
+-- 2. READ COMMITTED (PostgreSQL default)
+--    Only sees committed data. Each statement sees a fresh snapshot.
+--    Problem: non-repeatable reads (reading the same row twice gives different values
+--    if another transaction committed between the two reads).
+
+-- 3. REPEATABLE READ (MySQL InnoDB default)
+--    Same snapshot for the entire transaction. Re-reading a row always gives the same value.
+--    Problem: phantom reads (new rows inserted by another transaction may appear).
+
+-- 4. SERIALIZABLE
+--    Transactions behave as if they ran one at a time. No anomalies.
+--    Problem: slowest, may cause serialization failures (the app must retry).`},
+ {t:`p`,h:`<h2>Locking: optimistic vs pessimistic</h2>`},
+ {t:`two`,items:[
+   {h:`Pessimistic locking`,b:`Lock the row when you read it. <code>SELECT ... FOR UPDATE</code>. Other transactions wait. Use when: conflicts are common (inventory, seat booking). Risk: deadlocks if two transactions lock in different order.`},
+   {h:`Optimistic locking`,b:`Read the row with a version column. On update: <code>UPDATE ... SET version = version + 1 WHERE id = ? AND version = ?</code>. If version changed, someone else updated it → retry. Use when: conflicts are rare. No locks held, better throughput.`}]},
+ {t:`code`,cap:`Pessimistic: SELECT FOR UPDATE`,code:`BEGIN;
+-- Lock the row: no other transaction can update it until we commit
+SELECT balance FROM accounts WHERE id = 42 FOR UPDATE;
+-- ... do some calculation ...
+UPDATE accounts SET balance = balance - 100 WHERE id = 42;
+COMMIT;`},
+ {t:`code`,cap:`Optimistic: version column`,code:`-- Read with version
+SELECT id, balance, version FROM accounts WHERE id = 42;
+-- returns: id=42, balance=1000, version=5
+
+-- Update only if version is still 5
+UPDATE accounts SET balance = 900, version = 6
+WHERE id = 42 AND version = 5;
+-- If 0 rows updated → someone else changed it → retry the whole operation`},
+ {t:`p`,h:`<h2>Deadlocks</h2>`},
+ {t:`plain`,h:`Transaction A locks row 1, then tries to lock row 2. Transaction B locks row 2, then tries to lock row 1. Both wait forever. The database detects this after a timeout and kills one transaction. <b>Fix:</b> always lock rows in the same order (e.g. by ascending ID).`},
+ {t:`mistake`,h:`Using SERIALIZABLE everywhere "to be safe". It is the slowest level and causes serialization failures that your app must handle with retries. Use Read Committed (the default) for most queries. Use pessimistic locking for the specific rows that need it. Reserve Serializable for financial calculations.`},
+ {t:`check`,q:`You have a table with a quantity column. Two users try to buy the last item at the same time. How do you prevent overselling with SQL?`,a:`Use pessimistic locking: <code>SELECT quantity FROM products WHERE id = ? FOR UPDATE;</code> then check if quantity > 0, then <code>UPDATE products SET quantity = quantity - 1 WHERE id = ?;</code> then COMMIT. The FOR UPDATE ensures the second transaction waits until the first one commits. If the first transaction reduces quantity to 0, the second one sees 0 and rejects the purchase.`}
+]},
+
+/* ---------- 5 ---------- */
+{id:`lesson-5`,track:`sql`,trackName:`SQL Mastery`,title:`Tricky SQL interview queries you must practice`,min:16,
+ promise:`Ten queries that come up repeatedly. Write each one on paper before reading the answer.`,
+ blocks:[
+ {t:`p`,h:`<h2>1. Consecutive days (gaps and islands)</h2>`},
+ {t:`code`,cap:`Find users who logged in for 3+ consecutive days`,code:`WITH numbered AS (
+    SELECT user_id, login_date,
+           login_date - INTERVAL '1 day' * ROW_NUMBER() OVER (
+               PARTITION BY user_id ORDER BY login_date
+           ) AS grp
+    FROM logins
+    GROUP BY user_id, login_date  -- remove duplicate dates
+)
+SELECT user_id, MIN(login_date) AS streak_start,
+       MAX(login_date) AS streak_end,
+       COUNT(*) AS streak_length
+FROM numbered
+GROUP BY user_id, grp
+HAVING COUNT(*) >= 3;
+
+-- Trick: subtracting ROW_NUMBER from the date creates a constant
+-- for consecutive dates. Same constant = same streak.`},
+ {t:`p`,h:`<h2>2. Find duplicate rows</h2>`},
+ {t:`code`,cap:`Find and delete duplicates, keeping one copy`,code:`-- Find duplicates
+SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;
+
+-- Delete duplicates, keep the row with the smallest id
+DELETE FROM users
+WHERE id NOT IN (
+    SELECT MIN(id) FROM users GROUP BY email
+);
+
+-- Or with a CTE (PostgreSQL):
+WITH dupes AS (
+    SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn
+    FROM users
+)
+DELETE FROM users WHERE id IN (SELECT id FROM dupes WHERE rn > 1);`},
+ {t:`p`,h:`<h2>3. Pivot / unpivot</h2>`},
+ {t:`code`,cap:`Pivot: rows to columns (monthly revenue by product)`,code:`SELECT product,
+    SUM(CASE WHEN month = 'Jan' THEN revenue ELSE 0 END) AS jan,
+    SUM(CASE WHEN month = 'Feb' THEN revenue ELSE 0 END) AS feb,
+    SUM(CASE WHEN month = 'Mar' THEN revenue ELSE 0 END) AS mar
+FROM monthly_sales
+GROUP BY product;`},
+ {t:`p`,h:`<h2>4. Self-join: employees and managers</h2>`},
+ {t:`code`,cap:`Find employees who earn more than their manager`,code:`SELECT e.name AS employee, e.salary, m.name AS manager, m.salary AS mgr_salary
+FROM employees e
+JOIN employees m ON e.manager_id = m.id
+WHERE e.salary > m.salary;`},
+ {t:`p`,h:`<h2>5. Running total and percentage</h2>`},
+ {t:`code`,cap:`Each order's percentage of total revenue`,code:`SELECT order_id, amount,
+    SUM(amount) OVER (ORDER BY order_id) AS running_total,
+    ROUND(100.0 * amount / SUM(amount) OVER (), 2) AS pct_of_total
+FROM orders;
+-- SUM(amount) OVER () with no ORDER BY = total across all rows`},
+ {t:`p`,h:`<h2>6. Median</h2>`},
+ {t:`code`,cap:`Find the median salary (PostgreSQL)`,code:`-- PostgreSQL has a built-in:
+SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS median
+FROM employees;
+
+-- Without built-in (works everywhere):
+WITH ranked AS (
+    SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn,
+           COUNT(*) OVER () AS total
+    FROM employees
+)
+SELECT AVG(salary) AS median
+FROM ranked
+WHERE rn IN (FLOOR((total+1)/2.0), CEIL((total+1)/2.0));`},
+ {t:`p`,h:`<h2>7. Nth highest salary</h2>`},
+ {t:`code`,cap:`Find the 3rd highest salary (no duplicates)`,code:`SELECT DISTINCT salary
+FROM employees
+ORDER BY salary DESC
+LIMIT 1 OFFSET 2;
+
+-- Or with DENSE_RANK:
+SELECT salary FROM (
+    SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+    FROM employees
+) t WHERE rnk = 3;`},
+ {t:`p`,h:`<h2>8. Recursive CTE: org chart</h2>`},
+ {t:`code`,cap:`Find all reports under a manager (any depth)`,code:`WITH RECURSIVE reports AS (
+    -- Base case: direct reports
+    SELECT id, name, manager_id, 1 AS depth
+    FROM employees WHERE manager_id = 1  -- CEO's id
+
+    UNION ALL
+
+    -- Recursive case: reports of reports
+    SELECT e.id, e.name, e.manager_id, r.depth + 1
+    FROM employees e
+    JOIN reports r ON e.manager_id = r.id
+)
+SELECT * FROM reports ORDER BY depth, name;`},
+ {t:`remember`,h:`These eight query types appear in 80% of SQL interviews: ranking/top-N (window functions), gaps and islands (consecutive days), duplicates, pivoting, self-joins, running totals, median/Nth value, and recursive CTEs. Practice writing each one from memory.`},
+ {t:`check`,q:`Write a query to find the department with the highest average salary.`,a:`<code>SELECT department, AVG(salary) AS avg_sal FROM employees GROUP BY department ORDER BY avg_sal DESC LIMIT 1;</code> — Or without LIMIT: use a CTE with RANK() OVER (ORDER BY avg_sal DESC) and filter for rank 1 (handles ties).`}
+]},
+
+/* ---------- 6 ---------- */
+{id:`lesson-6`,track:`sql`,trackName:`SQL Mastery`,title:`Schema design and normalization`,min:12,
+ promise:`"How would you design the tables for this feature?" is a common question. Know normalization, denormalization and when to break the rules.`,
+ blocks:[
+ {t:`p`,h:`<h2>Normalization in plain words</h2>`},
+ {t:`cards`,items:[
+   {h:`1NF`,b:`Every column holds a single value (no arrays, no comma-separated lists). Every row is unique (has a primary key).`},
+   {h:`2NF`,b:`No partial dependency: every non-key column depends on the <b>whole</b> primary key, not just part of it. Applies to composite keys.`},
+   {h:`3NF`,b:`No transitive dependency: non-key columns depend only on the key, not on other non-key columns. Example: storing city AND zip_code, where city depends on zip_code, violates 3NF. Move city to a zip_code table.`}]},
+ {t:`analogy`,h:`Think of normalization like organizing a wardrobe. 1NF: each shelf has one type of item (no mixed piles). 2NF: items are grouped by their actual category, not randomly. 3NF: information about an item is stored with that item (a shirt's brand tag is on the shirt, not on a separate note taped to the shelf).`},
+ {t:`p`,h:`<h2>When to denormalize</h2>`},
+ {t:`plain`,h:`Normalize first, denormalize for performance. Add denormalization only when you have measured that JOINs are too slow for your read patterns.`},
+ {t:`two`,items:[
+   {h:`Keep normalized`,b:`When data changes often (user profiles, product details). When data integrity matters (financial records). When you query in unpredictable ways.`},
+   {h:`Denormalize`,b:`When reads vastly outnumber writes. When a specific read pattern is critical (a dashboard that queries 5 tables every second). When you can tolerate slight staleness (pre-computed aggregates).`}]},
+ {t:`code`,cap:`Example: denormalizing an order table for fast reads`,code:`-- Normalized (3 JOINs to show an order):
+-- orders (id, user_id, created_at)
+-- order_items (order_id, product_id, quantity, price)
+-- users (id, name, email)
+-- products (id, name)
+
+-- Denormalized (all in one table for the order list page):
+CREATE TABLE order_summary (
+    order_id    BIGINT PRIMARY KEY,
+    user_name   VARCHAR(100),     -- copied from users
+    total       DECIMAL(10,2),    -- pre-computed
+    item_count  INT,              -- pre-computed
+    created_at  TIMESTAMP
+);
+-- Downside: when a user changes their name, you must update here too
+-- Use event-driven updates or a materialized view to keep it in sync`},
+ {t:`remember`,h:`For the interview: "I would start with a normalized schema and denormalize only the specific read paths that benchmarks show are too slow. I would use materialized views or event-driven updates to keep the denormalized data in sync." This answer shows you understand both sides.`},
+ {t:`check`,q:`You are designing tables for a blog. Posts have tags (each post can have many tags, each tag can be on many posts). How do you model it?`,a:`Three tables: posts (id, title, body, author_id), tags (id, name), and post_tags (post_id, tag_id) as the junction table. The junction table has a composite primary key of (post_id, tag_id). This is the standard many-to-many pattern. Never store tags as a comma-separated string in the posts table — that breaks 1NF and makes querying by tag very slow.`}
+]},
+
+/* ---------- 7 ---------- */
+{id:`lesson-7`,track:`sql`,trackName:`SQL Mastery`,title:`SQL questions bank`,min:20,
+ promise:`Fifteen questions that interviewers love. Try writing the query before reading the answer.`,
+ blocks:[
+ {t:`qbank`,items:[
+   {n:`What is the difference between WHERE and HAVING?`,tag:`Core`,
+    where:`Opening question in SQL interviews`,
+    ask:`Explain the difference and give an example where HAVING is needed.`,
+    quality:`Show you know that WHERE filters rows before grouping, HAVING filters groups after aggregation.`,
+    steps:[[`WHERE.`,` Filters individual rows before GROUP BY runs. Cannot use aggregate functions.`],[`HAVING.`,` Filters groups after GROUP BY and aggregation. Can use aggregate functions like COUNT, SUM, AVG.`],[`Example.`,` "Find departments with more than 5 employees": you need to group first, then count, then filter. That is HAVING, not WHERE.`]],
+    trade:`Using WHERE when possible is faster because it reduces rows before grouping. Only use HAVING when you need to filter on an aggregate.`,
+    follow:`Can you use HAVING without GROUP BY? (Yes, in PostgreSQL. The entire result is treated as one group. Example: HAVING COUNT(*) > 0.)`},
+   {n:`What is the difference between INNER JOIN and LEFT JOIN?`,tag:`Core`,
+    where:`Basic but often tested with tricky follow-ups`,
+    ask:`Explain with an example, and when would you choose one over the other.`,
+    quality:`Mention that LEFT JOIN includes unmatched rows from the left table with NULLs.`,
+    steps:[[`INNER JOIN.`,` Returns only rows that have a match in both tables. If a customer has no orders, they are excluded.`],[`LEFT JOIN.`,` Returns all rows from the left table, plus matching rows from the right. If no match, the right side is NULL. Use when you want to see customers even if they have no orders.`],[`Follow-up trap.`,` If you put a condition on the right table in WHERE (not ON), a LEFT JOIN effectively becomes an INNER JOIN, because NULLs are filtered out.`]],
+    code:{cap:`The WHERE trap with LEFT JOIN`,code:`-- This is a LEFT JOIN that acts like an INNER JOIN!
+SELECT c.name, o.total
+FROM customers c
+LEFT JOIN orders o ON c.id = o.customer_id
+WHERE o.status = 'SHIPPED';  -- filters out NULLs → no unmatched customers
+
+-- Fix: put the condition in ON
+SELECT c.name, o.total
+FROM customers c
+LEFT JOIN orders o ON c.id = o.customer_id AND o.status = 'SHIPPED';`},
+    trade:`INNER JOIN is simpler and usually faster (fewer rows to process). Use LEFT JOIN only when you need the unmatched rows.`,
+    follow:`What about RIGHT JOIN? (Rarely used. Same as LEFT JOIN with tables swapped. Most SQL styles prefer LEFT JOIN for readability.)`},
+   {n:`Write a query to find employees who have the same salary as at least one other employee in a different department.`,tag:`Practice`,
+    where:`Tests JOIN logic and self-joins`,
+    ask:`Given an employees table with id, name, department, salary.`,
+    quality:`Show you can write a self-join with the right conditions.`,
+    steps:[[`Self-join.`,` Join employees to itself on salary, with different departments.`],[`Avoid duplicates.`,` Use DISTINCT or ensure e1.id < e2.id to avoid listing the same pair twice.`]],
+    code:{cap:`Self-join solution`,code:`SELECT DISTINCT e1.name, e1.department, e1.salary
+FROM employees e1
+JOIN employees e2 ON e1.salary = e2.salary
+                  AND e1.department != e2.department
+                  AND e1.id != e2.id;`},
+    trade:`EXISTS can also solve this and may be faster on large tables: SELECT * FROM employees e1 WHERE EXISTS (SELECT 1 FROM employees e2 WHERE e2.salary = e1.salary AND e2.department != e1.department).`,
+    follow:`How would you index this? (An index on salary would help the join, since it is an equality condition.)`},
+   {n:`Explain the difference between DELETE, TRUNCATE and DROP.`,tag:`Core`,
+    where:`Quick conceptual check`,
+    ask:`What does each do, and what are the implications?`,
+    quality:`Mention rollback, triggers, speed and auto-increment behaviour.`,
+    steps:[[`DELETE.`,` Removes specific rows. Can have WHERE. Logs each row (slow on large tables). Fires triggers. Can be rolled back.`],[`TRUNCATE.`,` Removes all rows. No WHERE. Faster because it deallocates pages instead of row-by-row logging. Does NOT fire triggers. Resets auto-increment. Cannot be rolled back in most databases (can in PostgreSQL).`],[`DROP.`,` Removes the entire table (structure + data). Gone. Cannot be rolled back (in most databases).`]],
+    trade:`Use DELETE for selective removal. Use TRUNCATE when you want to empty a table fast (e.g., clearing a staging table). DROP only when you want the table to no longer exist.`,
+    follow:`What happens to foreign key constraints with TRUNCATE? (TRUNCATE fails if other tables have foreign keys pointing to this table. You must TRUNCATE the child tables first, or use CASCADE.)`},
+   {n:`What is a deadlock and how do you prevent it?`,tag:`Concept`,
+    where:`Advanced SQL / database knowledge`,
+    ask:`Explain with a concrete example.`,
+    quality:`Give the classic two-row example and the fix (consistent ordering).`,
+    steps:[[`The scenario.`,` Transaction A locks row 1, then tries to lock row 2. Transaction B locks row 2, then tries to lock row 1. Both wait for each other forever.`],[`Detection.`,` The database detects the cycle after a timeout and kills one transaction (the "victim").`],[`Prevention.`,` Always lock rows in the same order (e.g., ascending by ID). Shorter transactions reduce the window for deadlocks. Avoid unnecessary locking.`]],
+    trade:`Deadlock detection adds overhead but is necessary. Some databases (MySQL InnoDB) detect deadlocks immediately; PostgreSQL uses a deadlock_timeout (default 1 second).`,
+    follow:`How do you investigate deadlocks in production? (Check database logs. In PostgreSQL: log_lock_waits = on. In MySQL: SHOW ENGINE INNODB STATUS shows the last deadlock.)`}
+ ]}
+]}
+];
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+function fmt(n){
+  if(n>=1e9)return (n/1e9).toFixed(1)+' B';
+  if(n>=1e6)return (n/1e6).toFixed(1)+' M';
+  if(n>=1e3)return (n/1e3).toFixed(1)+' K';
+  return n<10?n.toFixed(1):String(Math.round(n));
+}
+function fmtBytes(n){var u=['B','KB','MB','GB','TB','PB'],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<10?n.toFixed(1):Math.round(n))+' '+u[i]}
+
+function renderBlock(b,host){
+  var n;
+  switch(b.t){
+  case 'p': host.appendChild(el('div','sec',b.h));break;
+  case 'plain': n=el('div','box');n.appendChild(el('div','label','In plain words'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'analogy': n=el('div','box plain');n.appendChild(el('div','label','Picture it'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'mistake': n=el('div','box mistake');n.appendChild(el('div','label','Common mistake'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'remember': n=el('div','box remember');n.appendChild(el('div','label','Remember this'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'steps':
+    n=el('ol','steps');
+    b.items.forEach(function(s){var li=el('li',null,'<div><b>'+s[0]+'</b>'+s[1]+'</div>');n.appendChild(li)});
+    host.appendChild(n);break;
+  case 'two':
+    n=el('div','two');
+    [b.a,b.b].forEach(function(x){n.appendChild(el('div',null,'<div class="h">'+x.h+'</div><p>'+x.b+'</p>'))});
+    host.appendChild(n);break;
+  case 'cards':
+    n=el('div','cards');
+    b.items.forEach(function(c){
+      n.appendChild(el('div','card','<h3>'+c.h+'</h3>'+(c.pic?'<div class="pic">'+c.pic+'</div>':'')+'<p>'+c.b+'</p>'+(c.small?'<p class="small">'+c.small+'</p>':'')));
+    });
+    host.appendChild(n);break;
+  case 'code':
+    n=el('div','sec');
+    var cap=el('div','cap'+(b.bad?' bad':'')+(b.good?' good':''),b.cap||'');
+    if(b.use)cap.className+=' use';
+    var pre=document.createElement('pre');pre.textContent=b.code;if(b.use)pre.className='use';
+    n.appendChild(cap);n.appendChild(pre);host.appendChild(n);break;
+  case 'check':
+    n=el('div','check');
+    n.appendChild(el('div','label','Check yourself'));
+    n.appendChild(el('p','q',b.q));
+    var btn=el('button','reveal','Think, then show the answer');btn.type='button';
+    var ans=el('div','ans',b.a);ans.hidden=true;
+    btn.addEventListener('click',function(){ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'Think, then show the answer':'Hide the answer'});
+    n.appendChild(btn);n.appendChild(ans);host.appendChild(n);break;
+  case 'qbank': host.appendChild(buildQbank(b.items));break;
+  case 'diagram': host.appendChild(buildDiagram(b));break;
+  case 'links':
+    n=el('div','links');
+    b.items.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent=x[0];n.appendChild(a)});
+    host.appendChild(n);break;
+  case 'calc': host.appendChild(buildCalc());break;
+  case 'stages': host.appendChild(buildStages());break;
+  case 'drill': host.appendChild(buildDrill());break;
+  }
+}
+
+function buildCalc(){
+  var box=el('div','check');
+  box.appendChild(el('div','label','Try it'));
+  box.appendChild(el('p',null,'Change the numbers and watch what moves. Start with the example from above.'));
+  box.appendChild(el('div','fields',
+    '<div class="field"><label for="c-dau">Daily users (millions)</label><input id="c-dau" type="number" min="0" step="any" value="10"></div>'+
+    '<div class="field"><label for="c-act">Actions per user per day</label><input id="c-act" type="number" min="0" step="any" value="20"></div>'+
+    '<div class="field"><label for="c-rpw">Reads for every 1 write</label><input id="c-rpw" type="number" min="0" step="any" value="10"></div>'));
+  var out=el('div','out');out.setAttribute('aria-live','polite');box.appendChild(out);
+  var msg=el('div','box');box.appendChild(msg);
+  function num(id){var v=parseFloat(box.querySelector(id).value);return isFinite(v)&&v>=0?v:0}
+  function run(){
+    var dau=num('#c-dau')*1e6,act=num('#c-act'),rpw=num('#c-rpw');
+    var day=dau*act,avg=day/86400,pk=avg*3,w=pk/(rpw+1),r=pk-w;
+    var data=day/(rpw+1)*1000*365;
+    out.innerHTML=
+      '<div><span>Requests per day</span><b>'+fmt(day)+'</b></div>'+
+      '<div><span>Average per second</span><b>'+fmt(avg)+'</b></div>'+
+      '<div><span>Busy-hour per second (x3)</span><b>'+fmt(pk)+'</b></div>'+
+      '<div><span>Reads per second at peak</span><b>'+fmt(r)+'</b></div>'+
+      '<div><span>Writes per second at peak</span><b>'+fmt(w)+'</b></div>'+
+      '<div><span>New data per year (1 KB per write)</span><b>'+fmtBytes(data)+'</b></div>';
+    var m;
+    if(r<1000&&w<500)m='<b>What this means:</b> one well-tuned database can handle this. Keep it simple.';
+    else if(r<10000)m='<b>What this means:</b> reads are the pressure. Add a cache and maybe read replicas.';
+    else m='<b>What this means:</b> reads are very high. You need a cache layer, and likely a CDN for static files.';
+    if(w>=5000)m+=' Writes are high too, so think about a queue and splitting the data.';
+    msg.innerHTML='<p>'+m+'</p>';
+  }
+  box.addEventListener('input',run);run();
+  return box;
+}
+
+function buildStages(){
+  var wrap=el('div','sec'),sel=2;
+  var row=el('div','row');wrap.appendChild(row);
+  var panel=el('div','check');panel.setAttribute('aria-live','polite');wrap.appendChild(panel);
+  function draw(){
+    Array.prototype.forEach.call(row.children,function(b,i){b.setAttribute('aria-pressed',i===sel?'true':'false')});
+    var s=STAGES[sel];
+    panel.innerHTML='<div><div class="label">What hurts</div><p>'+s.hurt+'</p></div>'+
+      '<div><div class="label">The fix</div><p>'+s.fix+'</p></div>'+
+      '<div><div class="label">What the fix costs</div><p>'+s.cost+'</p></div>';
+  }
+  STAGES.forEach(function(s,i){
+    var b=el('button','stage',s.l);b.type='button';
+    b.addEventListener('click',function(){sel=i;draw()});row.appendChild(b);
+  });
+  draw();return wrap;
+}
+
+function buildDiagram(b){
+  var spec=b.d,NS='http://www.w3.org/2000/svg';
+  function s(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+  var W=spec.w||420,byId={};
+  spec.nodes.forEach(function(n){
+    var hdr=n.k==='state'?34:(n.k==='note'?0:(n.s?38:28));
+    var ml=n.m?n.m.length:0;
+    if(n.k==='state')n.h=34;
+    else if(n.k==='note')n.h=ml*14+14;
+    else n.h=hdr+(ml?10+14*ml:0);
+    n.hdr=hdr;byId[n.id]=n;
+  });
+  var H=0;spec.nodes.forEach(function(n){H=Math.max(H,n.y+n.h)});H+=14;
+  var svg=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':spec.alt||''});
+  var defs=s('defs',{});
+  function marker(id,w,h,rx,ry,child){
+    var m=s('marker',{id:id,viewBox:'0 0 '+w+' '+h,refX:rx,refY:ry,markerWidth:w,markerHeight:h,markerUnits:'userSpaceOnUse',orient:'auto'});
+    m.appendChild(child);defs.appendChild(m);
+  }
+  var uid='m'+Math.floor(Math.random()*1e6);
+  marker(uid+'t',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-tri'}));
+  marker(uid+'o',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11','class':'mk-open'}));
+  marker(uid+'f',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-fill'}));
+  marker(uid+'d',14,12,0,6,s('path',{d:'M1,6 L7,1 L13,6 L7,11 z','class':'mk-tri'}));
+  svg.appendChild(defs);
+  function clip(n,tx,ty){
+    var cx=n.x+n.w/2,cy=n.y+n.h/2,dx=tx-cx,dy=ty-cy;
+    if(dx===0&&dy===0)return [cx,cy];
+    var t=Math.min(dx!==0?(n.w/2)/Math.abs(dx):1e9,dy!==0?(n.h/2)/Math.abs(dy):1e9);
+    return [cx+dx*t,cy+dy*t];
+  }
+  spec.edges.forEach(function(e){
+    var A=byId[e.a],B=byId[e.b];
+    var ax=A.x+A.w/2,ay=A.y+A.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
+    var dx=bx-ax,dy=by-ay,len=Math.sqrt(dx*dx+dy*dy)||1,o=e.o||0;
+    var nx=-dy/len*o,ny=dx/len*o;
+    var p1=clip(A,bx+nx,by+ny),p2=clip(B,ax+nx,ay+ny);
+    p1=[p1[0]+nx,p1[1]+ny];p2=[p2[0]+nx,p2[1]+ny];
+    var k=e.k||'arrow',dash=(k==='implements'||k==='uses');
+    var line=s('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],'class':'dg-e'+(dash?' dash':'')});
+    if(k==='extends'||k==='implements')line.setAttribute('marker-end','url(#'+uid+'t)');
+    else if(k==='uses')line.setAttribute('marker-end','url(#'+uid+'o)');
+    else if(k==='has'){line.setAttribute('marker-start','url(#'+uid+'d)');line.setAttribute('marker-end','url(#'+uid+'o)')}
+    else line.setAttribute('marker-end','url(#'+uid+'f)');
+    svg.appendChild(line);
+    if(e.l){
+      var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,lw=e.l.length*5.6+10;
+      svg.appendChild(s('rect',{x:mx-lw/2,y:my-8,width:lw,height:15,rx:3,'class':'dg-lb'}));
+      svg.appendChild(s('text',{x:mx,y:my+3.5,'class':'dg-l'},e.l));
+    }
+  });
+  spec.nodes.forEach(function(n){
+    var cls=n.k==='iface'?'dg-if':(n.k==='state'?'dg-st':(n.k==='note'?'dg-note':'dg-box'));
+    svg.appendChild(s('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:n.k==='state'?17:6,'class':cls}));
+    if(n.k==='note'){
+      (n.m||[]).forEach(function(l,i){svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+16+i*14,'class':'dg-n'},l))});
+      return;
+    }
+    if(n.s)svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+15,'class':'dg-s'},'«'+n.s+'»'));
+    svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+(n.k==='state'?22:(n.s?31:19)),'class':'dg-t'},n.t));
+    if(n.m&&n.m.length){
+      svg.appendChild(s('line',{x1:n.x,y1:n.y+n.hdr,x2:n.x+n.w,y2:n.y+n.hdr,'class':'dg-sep'}));
+      n.m.forEach(function(l,i){svg.appendChild(s('text',{x:n.x+8,y:n.y+n.hdr+6+(i+1)*14-3,'class':'dg-m'},l))});
+    }
+  });
+  var wrap=el('div','diagram');
+  wrap.appendChild(svg);
+  if(b.cap)wrap.appendChild(el('p','dcap',b.cap));
+  return wrap;
+}
+
+function buildQbank(items){
+  var wrap=el('div');
+  items.forEach(function(q){
+    var d=document.createElement('details');d.className='q';
+    var s=document.createElement('summary');
+    s.innerHTML='<span class="qleft"><span>'+q.n+'</span><span class="pill">'+q.tag+'</span></span>';
+    d.appendChild(s);
+    var b=el('div','qbody');
+    b.appendChild(el('p','where','<b>Seen in:</b> '+q.where));
+    b.appendChild(el('div','qsec','<div class="label">The question</div><p>'+q.ask+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">What matters most</div><p>'+q.quality+'</p>'));
+    var st=el('div','qsec','<div class="label">Walk through it</div>');
+    var ol=el('ol','steps');
+    q.steps.forEach(function(x){ol.appendChild(el('li',null,'<div><b>'+x[0]+'</b>'+x[1]+'</div>'))});
+    st.appendChild(ol);b.appendChild(st);
+    if(q.code){
+      var c=el('div','qsec');
+      c.appendChild(el('div','cap',q.code.cap));
+      var pre=document.createElement('pre');pre.textContent=q.code.code;c.appendChild(pre);
+      if(q.code.use){
+        c.appendChild(el('div','cap use','How it is used'));
+        var p2=document.createElement('pre');p2.className='use';p2.textContent=q.code.use;c.appendChild(p2);
+      }
+      b.appendChild(c);
+    }
+    b.appendChild(el('div','qsec','<div class="label">Trade-offs to say out loud</div><p>'+q.trade+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">Follow-ups to expect</div><p>'+q.follow+'</p>'));
+    d.appendChild(b);wrap.appendChild(d);
+  });
+  return wrap;
+}
+
+var P={lld:['Design a parking lot','Design an elevator system','Design Splitwise (shared expenses)','Design a library system','Design a vending machine','Design an LRU cache','Design a chess game','Design an ATM','Design a movie ticket booking system','Design a logging framework'],
+ hld:['Design a URL shortener','Design a news feed','Design a chat application','Design a video streaming service','Design a ride-hailing app','Design a notification system','Design a web crawler','Design search autocomplete','Design a payment system','Design a ticket booking system']};
+var timerState={remaining:1200,running:false,endAt:0,id:null};
+function buildDrill(){
+  var box=el('div','check'),kind='lld',cur='';
+  box.appendChild(el('div','label','Today\'s drill'));
+  var pill=el('span','pill','LLD');var pw=el('div');pw.appendChild(pill);box.appendChild(pw);
+  var prompt=el('p',null,'');prompt.style.cssText='font:600 1.2rem/1.4 var(--font-display)';box.appendChild(prompt);
+  var r1=el('div','row');
+  var bl=el('button','reveal','New LLD prompt'),bh=el('button','reveal','New HLD prompt');bl.type=bh.type='button';
+  r1.appendChild(bl);r1.appendChild(bh);box.appendChild(r1);
+  var time=el('div','timer','20:00');box.appendChild(time);
+  var phase=el('p',null,'Ready when you are.');box.appendChild(phase);
+  var r2=el('div','row');
+  var st=el('button','btn','Start'),rs=el('button','btn ghost','Reset');st.type=rs.type='button';
+  r2.appendChild(st);r2.appendChild(rs);box.appendChild(r2);
+  function pick(k){kind=k;var l=P[k],p=cur;while(p===cur)p=l[Math.floor(Math.random()*l.length)];cur=p;prompt.textContent=p;pill.textContent=k.toUpperCase()}
+  function render(){
+    var rem=timerState.remaining,m=Math.floor(rem/60),s=rem%60;
+    time.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    var el_=1200-rem,txt;
+    if(rem<=0)txt='Time. Now write one line: what did I skip or hand-wave?';
+    else if(!timerState.running&&el_===0)txt='Ready when you are. Talk out loud.';
+    else if(el_<300)txt='Clarify: ask questions, pick three must-haves and one key quality.';
+    else if(el_<900)txt=kind==='lld'?'Model: nouns, verbs, who owns what, what will change.':'Model: numbers, the two actions, smallest design, what breaks first.';
+    else txt='Stress and trade: two users at once, a new requirement, then the template sentence.';
+    phase.textContent=txt;
+    st.textContent=timerState.running?'Pause':(rem<=0||rem===1200?'Start':'Resume');
+  }
+  function tick(){
+    timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-Date.now())/1000));
+    if(timerState.remaining<=0){timerState.running=false;clearInterval(timerState.id);timerState.id=null}
+    render();
+  }
+  st.addEventListener('click',function(){
+    if(timerState.running){timerState.running=false;clearInterval(timerState.id);timerState.id=null;render();return}
+    if(timerState.remaining<=0)timerState.remaining=1200;
+    timerState.running=true;timerState.endAt=Date.now()+timerState.remaining*1000;
+    timerState.id=setInterval(tick,500);render();
+  });
+  rs.addEventListener('click',function(){timerState.running=false;clearInterval(timerState.id);timerState.id=null;timerState.remaining=1200;render()});
+  bl.addEventListener('click',function(){pick('lld');render()});
+  bh.addEventListener('click',function(){pick('hld');render()});
+  pick('lld');render();
+  return box;
+}
+
+/* ================= PAGE ================= */
+var cur=0;
+function idx(){
+  var h=(location.hash||'').replace('#','');
+  for(var i=0;i<L.length;i++)if(L[i].id===h)return i;
+  return 0;
+}
+function drawList(){
+  var host=$('#list');host.innerHTML='';
+  var last='';
+  L.forEach(function(l,i){
+    if(l.trackName!==last){last=l.trackName;host.appendChild(el('h3',null,l.trackName))}
+    var a=document.createElement('a');a.href='#'+l.id;
+    if(i===cur)a.setAttribute('aria-current','page');
+    a.innerHTML='<span class="n">'+(i+1)+'</span><span>'+l.title+'</span><span class="'+(done[l.id]?'tick':'min')+'">'+(done[l.id]?'&#10003; done':l.min+' min')+'</span>';
+    a.addEventListener('click',function(){closeList()});
+    host.appendChild(a);
+  });
+}
+function closeList(){$('#list').classList.remove('open');$('#menu-btn').setAttribute('aria-expanded','false')}
+$('#menu-btn').addEventListener('click',function(){
+  var o=$('#list').classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');
+});
+function meter(){
+  var n=0;L.forEach(function(l){if(done[l.id])n++});
+  $('#meter').style.width=Math.round(n/L.length*100)+'%';
+}
+function draw(){
+  cur=idx();
+  var l=L[cur];
+  document.body.setAttribute('data-track',l.track);
+  $('#where').textContent='Lesson '+(cur+1)+' of '+L.length+' · '+l.trackName;
+  var host=$('#lesson');host.innerHTML='';
+  var head=el('div');
+  head.appendChild(el('div','kicker',l.trackName+' · about '+l.min+' minutes'));
+  head.appendChild(el('h1',null,l.title));
+  head.appendChild(el('p','promise',l.promise));
+  host.appendChild(head);
+  l.blocks.forEach(function(b){renderBlock(b,host)});
+  var dr=el('label','done-row');
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[l.id];
+  cb.addEventListener('change',function(){if(cb.checked)done[l.id]=1;else delete done[l.id];save();meter();drawList()});
+  dr.appendChild(cb);dr.appendChild(el('span',null,'I finished this lesson'));
+  host.appendChild(dr);
+  var nav=el('div','nav');
+  var pv=el('button','btn ghost','Previous');pv.type='button';pv.disabled=cur===0;
+  var nx=el('button','btn',cur===L.length-1?'Back to lesson 1':'Next lesson');nx.type='button';
+  pv.addEventListener('click',function(){if(cur>0)location.hash=L[cur-1].id});
+  nx.addEventListener('click',function(){location.hash=L[cur===L.length-1?0:cur+1].id});
+  nav.appendChild(pv);nav.appendChild(nx);host.appendChild(nav);
+  meter();drawList();
+}
+window.addEventListener('hashchange',function(){draw();window.scrollTo(0,0)});
+draw();
+})();
+</script>

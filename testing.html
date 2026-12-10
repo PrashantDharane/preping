@@ -1,0 +1,968 @@
+<title>Testing Course</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F6F5F1; --surface:#FFFFFF; --surface-2:#EDEBE4; --fg:#1D2530; --muted:#556170; --line:#DAD7CD;
+  --start:#4B3FA8; --lld:#0B6B6A; --hld:#244A8F; --practice:#9A4A12; --bank:#8A2D63; --pat:#3F6B1F;
+  --accent:var(--start);
+  --start-soft:#E7E4F7; --bank-soft:#F6E1EE; --pat-soft:#E3F0D3; --accent-soft:var(--start-soft); --lld-soft:#D9EFED; --hld-soft:#E0E8F8; --practice-soft:#F8E6D6;
+  --good:#17794A; --good-soft:#DCF2E6; --bad:#B3261E; --bad-soft:#FBE2DF; --warn-soft:#FBEBCD; --warn:#8A4B00;
+  --code-bg:#F0EEE7; --on-accent:#FFFFFF;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+    --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+    --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+    --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+    --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+  --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+  --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+  --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+  --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+}
+body[data-track="start"]{--accent:var(--start);--accent-soft:var(--start-soft)}
+body[data-track="lld"]{--accent:var(--lld);--accent-soft:var(--lld-soft)}
+body[data-track="hld"]{--accent:var(--hld);--accent-soft:var(--hld-soft)}
+body[data-track="practice"]{--accent:var(--practice);--accent-soft:var(--practice-soft)}
+body[data-track="bank"]{--accent:var(--bank);--accent-soft:var(--bank-soft)}
+body[data-track="patterns"]{--accent:var(--pat);--accent-soft:var(--pat-soft)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.75 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+p{margin:0}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-block:0 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:12px}
+.bar .where{flex:1;min-width:0;font:500 .85rem var(--font-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem}
+body[data-track="testing"]{--accent:var(--lld);--accent-soft:var(--lld-soft)}
+.homelink{color:var(--accent);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 4px}
+.meter{height:4px;background:var(--surface-2)}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* lesson list */
+.list{display:none;padding:16px 0 8px}
+.list.open{display:block}
+.list h3{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.list a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--fg);font-size:.98rem}
+.list a:hover{background:var(--surface-2)}
+.list a[aria-current="page"]{background:var(--surface);border:1px solid var(--line)}
+.list .n{font:500 .8rem var(--font-mono);color:var(--muted)}
+.list .tick{font-size:.85rem;color:var(--good)}
+.list .min{font:400 .75rem var(--font-mono);color:var(--muted)}
+
+/* lesson */
+.lesson{padding-top:36px;display:flex;flex-direction:column;gap:28px}
+.kicker{font:600 .78rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lesson h1{font-size:clamp(1.9rem,5vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.promise{color:var(--muted);font-size:1.08rem;margin-top:10px}
+.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.label{font:600 .75rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sec h2{font-size:1.3rem;font-weight:600}
+.sec p+p{margin-top:2px}
+b,strong{font-weight:600}
+.box{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;background:var(--accent-soft)}
+.box.plain{background:var(--surface);border:1px solid var(--line)}
+.box.mistake{background:var(--bad-soft)}
+.box.mistake .label{color:var(--bad)}
+.box.remember{background:var(--warn-soft)}
+.box.remember .label{color:var(--warn)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 .85rem var(--font-mono);display:grid;place-items:center;margin-top:2px}
+ol.steps b{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+.two>div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;min-width:0}
+.two .h{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{font-size:1.05rem}
+.card .pic{color:var(--accent);font-weight:600;font-size:.95rem}
+.card .small{color:var(--muted);font-size:.93rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:400 .84rem/1.6 var(--font-mono);tab-size:2}
+.cap{font:500 .75rem var(--font-mono);color:var(--muted);margin-bottom:-4px}
+.cap.bad{color:var(--bad)} .cap.good{color:var(--good)}
+.cap.use{color:var(--accent);font-weight:600}
+pre.use{border-left:3px solid var(--accent)}
+.check{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.check .q{font-weight:600}
+.reveal{align-self:flex-start;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.ans{background:var(--good-soft);border-radius:10px;padding:12px 14px}
+.ans[hidden]{display:none}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.done-row{display:flex;align-items:center;gap:10px}
+.done-row input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* calculator + timer */
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.fields{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.85rem;color:var(--muted)}
+.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 1rem var(--font-mono)}
+.out{display:flex;flex-direction:column}
+.out div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.out span{color:var(--muted);font-size:.95rem}
+.out b{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.timer{font:500 clamp(2.6rem,9vw,3.6rem)/1 var(--font-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stage{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:500 .85rem var(--font-mono)}
+.stage[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+code{font:500 .86em var(--font-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre code{padding:0;background:none}
+
+/* diagrams */
+.diagram{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.diagram svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.diagram .dcap{font-size:.88rem;color:var(--muted);text-align:center}
+.dg-box{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.2}
+.dg-if{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-st{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-note{fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:4 3}
+.dg-sep{stroke:var(--muted);stroke-width:1;opacity:.6}
+.dg-t{font:600 12.5px var(--font-display);fill:var(--fg);text-anchor:middle}
+.dg-s{font:italic 400 10px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-m{font:400 10.5px var(--font-mono);fill:var(--fg)}
+.dg-n{font:400 10.5px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-e{stroke:var(--muted);stroke-width:1.4;fill:none}
+.dg-e.dash{stroke-dasharray:5 4}
+.dg-lb{fill:var(--surface)}
+.dg-l{font:500 10.5px var(--font-body);fill:var(--fg);text-anchor:middle}
+.mk-tri{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.mk-open{fill:none;stroke:var(--muted);stroke-width:1.4}
+.mk-fill{fill:var(--muted);stroke:none}
+/* question bank */
+details.q{border:1px solid var(--line);background:var(--surface);border-radius:14px}
+details.q+details.q{margin-top:10px}
+details.q>summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 1.05rem/1.3 var(--font-display)}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary::after{content:"+";font:500 1.3rem var(--font-mono);color:var(--accent);flex:none}
+details.q[open]>summary::after{content:"\2212"}
+details.q[open]>summary{border-bottom:1px solid var(--line)}
+.qleft{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.qbody{padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.qbody .where{font-size:.9rem;color:var(--muted)}
+.qsec{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qlist{margin:0;padding-left:20px}
+.qlist li+li{margin-top:6px}
+.links{display:flex;flex-direction:column;gap:8px}
+.links a{color:var(--accent);word-break:break-word}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+
+<div class="wrap">
+  <div class="bar">
+    <a class="homelink" href="index.html">Home</a>
+    <span class="where" id="where">Lesson 1</span>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="list">All lessons</button>
+  </div>
+  <div class="meter"><i id="meter"></i></div>
+  <nav class="list" id="list" aria-label="Lessons"></nav>
+  <main class="lesson" id="lesson"></main>
+</div>
+
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var KEY='testing-v1';
+var done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+/* ================= CONTENT ================= */
+var L=[
+/* ---------- 1 ---------- */
+{id:`lesson-1`,track:`testing`,trackName:`Testing Course`,title:`Why interviewers ask about testing (and what they actually want to hear)`,min:8,
+ promise:`Testing questions are a senior-developer filter. If you cannot explain how to test your own code, interviewers assume you have never written production software. This lesson covers what they are really checking.`,
+ blocks:[
+ {t:`plain`,h:`Interviewers ask testing questions to check three things: (1) Do you write tests in your daily work, or only when forced? (2) Do you understand the testing pyramid — when to use unit tests vs integration tests vs end-to-end tests? (3) Can you design testable code? A developer who says "I test manually" in 2024 is an instant red flag.`},
+ {t:`analogy`,h:`Think of tests like a safety net under a trapeze artist. The audience (users) never sees the net. But the artist (developer) performs much more confidently with one. And when you DO fall (introduce a bug), the net catches you before you hit the ground (production).`},
+ {t:`p`,h:`<h2>The testing pyramid</h2>`},
+ {t:`diagram`,w:`The testing pyramid: many unit tests at the base, fewer integration tests in the middle, very few E2E tests at the top.`,alt:`Testing pyramid`,nodes:[
+   {id:`u`,t:`Unit Tests`,s:`70-80% of all tests. Fast. Test one method/class. Run in milliseconds.`,x:50,y:80,w:60},
+   {id:`i`,t:`Integration Tests`,s:`15-20%. Test how components work together. Database, API calls, messaging.`,x:50,y:50,w:45},
+   {id:`e`,t:`E2E Tests`,s:`5-10%. Test full user flows. Slow, brittle, expensive. Use sparingly.`,x:50,y:20,w:30}
+ ],edges:[
+   {a:`u`,b:`i`,l:`Fewer`,k:`arrow`},
+   {a:`i`,b:`e`,l:`Even fewer`,k:`arrow`}
+ ]},
+ {t:`remember`,h:`The interview answer: "I follow the testing pyramid. Most of my tests are unit tests because they are fast and isolated. I write integration tests for database queries and API endpoints. I use E2E tests only for critical user flows like login and payment." This one sentence shows you understand the concept.`},
+ {t:`check`,q:`Your team has 500 E2E tests that take 45 minutes to run. What do you suggest?`,a:`Move most of them down the pyramid. Many E2E tests are testing things that could be tested faster with integration or unit tests. Keep E2E only for critical flows (login, checkout, payment). Convert the rest to integration tests (testing the API layer) or unit tests (testing business logic). This can reduce the suite from 45 minutes to under 5 minutes. Also add parallel execution for the remaining E2E tests.`}
+]},
+
+/* ---------- 2 ---------- */
+{id:`lesson-2`,track:`testing`,trackName:`Testing Course`,title:`JUnit 5: the 10 features interviewers expect you to know`,min:15,
+ promise:`JUnit 5 replaced JUnit 4 years ago, but many developers still use JUnit 4 patterns. This lesson covers the JUnit 5 features that show up in interviews.`,
+ blocks:[
+ {t:`p`,h:`<h2>1. Basic test structure</h2>`},
+ {t:`code`,cap:`JUnit 5 test class structure`,code:`import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class OrderServiceTest {
+
+    private OrderService service;
+
+    @BeforeEach    // runs before EACH test (was @Before in JUnit 4)
+    void setUp() {
+        service = new OrderService();
+    }
+
+    @AfterEach     // runs after EACH test
+    void tearDown() {
+        // cleanup if needed
+    }
+
+    @BeforeAll     // runs ONCE before all tests (must be static)
+    static void init() {
+        // expensive one-time setup (DB connection, etc.)
+    }
+
+    @Test
+    @DisplayName("should calculate total with 18% GST")
+    void calculateTotalWithGst() {
+        double total = service.calculateTotal(1000.0);
+        assertEquals(1180.0, total, 0.01); // delta for floating point
+    }
+
+    @Test
+    @Disabled("Bug #1234 — fix pending")  // skip this test
+    void calculateDiscount() {
+        // ...
+    }
+}`,use:`@BeforeEach replaces @Before. @DisplayName gives readable test names. @Disabled replaces @Ignore.`},
+ {t:`p`,h:`<h2>2. Assertions</h2>`},
+ {t:`code`,cap:`Key assertion methods`,code:`// Basic assertions
+assertEquals(expected, actual);
+assertNotEquals(a, b);
+assertTrue(condition);
+assertFalse(condition);
+assertNull(obj);
+assertNotNull(obj);
+
+// Exception testing (the #1 interview question)
+assertThrows(IllegalArgumentException.class, () -> {
+    service.processOrder(null);
+});
+
+// Grouped assertions — all run even if one fails
+assertAll("order validation",
+    () -> assertEquals("PENDING", order.getStatus()),
+    () -> assertEquals(3, order.getItems().size()),
+    () -> assertNotNull(order.getCreatedAt())
+);
+
+// Timeout assertion
+assertTimeout(Duration.ofSeconds(2), () -> {
+    service.processLargeOrder(bigOrder);
+});`,use:`assertThrows is the most-asked pattern. Know this cold.`},
+ {t:`p`,h:`<h2>3. Parameterized tests</h2>`},
+ {t:`code`,cap:`Run the same test with different inputs`,code:`@ParameterizedTest
+@ValueSource(strings = {"", " ", "   "})
+void shouldRejectBlankNames(String name) {
+    assertThrows(ValidationException.class,
+        () -> service.createUser(name));
+}
+
+@ParameterizedTest
+@CsvSource({
+    "100,  18.0,  118.0",   // base, gst%, total
+    "1000, 18.0,  1180.0",
+    "500,  12.0,  560.0"
+})
+void shouldCalculateGst(double base, double rate, double expected) {
+    assertEquals(expected, service.applyGst(base, rate), 0.01);
+}
+
+@ParameterizedTest
+@MethodSource("orderProvider")
+void shouldValidateOrder(Order order, boolean expected) {
+    assertEquals(expected, service.isValid(order));
+}
+
+static Stream<Arguments> orderProvider() {
+    return Stream.of(
+        Arguments.of(new Order("item1", 1), true),
+        Arguments.of(new Order("", 1), false),
+        Arguments.of(new Order("item1", 0), false)
+    );
+}`,use:`@CsvSource is the most common in interviews. @MethodSource for complex objects.`},
+ {t:`p`,h:`<h2>4. Nested tests</h2>`},
+ {t:`code`,cap:`Organize related tests with @Nested`,code:`class UserServiceTest {
+
+    @Nested
+    @DisplayName("when user exists")
+    class WhenUserExists {
+        @Test void shouldReturnUser() { /* ... */ }
+        @Test void shouldUpdateProfile() { /* ... */ }
+    }
+
+    @Nested
+    @DisplayName("when user does not exist")
+    class WhenUserDoesNotExist {
+        @Test void shouldThrowNotFound() { /* ... */ }
+        @Test void shouldCreateNewUser() { /* ... */ }
+    }
+}`,use:`Makes test output readable. Shows you think in scenarios, not just methods.`},
+ {t:`p`,h:`<h2>5. Test lifecycle and ordering</h2>`},
+ {t:`plain`,h:`By default, JUnit 5 creates a <b>new instance</b> of the test class for each test method. This means fields set in one test do not leak into another. If you need shared state (rare and usually a code smell), use <code>@TestInstance(TestInstance.Lifecycle.PER_CLASS)</code>. For ordering (useful in integration tests): <code>@TestMethodOrder(MethodOrderer.OrderAnnotation.class)</code> with <code>@Order(1)</code>, <code>@Order(2)</code> on each method.`},
+ {t:`remember`,h:`<b>Interview tip:</b> When asked "What is different between JUnit 4 and JUnit 5?", say: (1) Annotations changed: @Before → @BeforeEach, @Ignore → @Disabled. (2) assertThrows replaces @Test(expected=). (3) Parameterized tests are built-in, no separate runner needed. (4) @Nested for organizing tests. (5) JUnit 5 uses the Jupiter API and can run JUnit 4 tests via the vintage engine.`}
+]},
+
+/* ---------- 3 ---------- */
+{id:`lesson-3`,track:`testing`,trackName:`Testing Course`,title:`Mockito: mocking done right`,min:15,
+ promise:`Almost every Java project uses Mockito. Interviewers will ask you to write mock-based tests live. This lesson covers the patterns that come up.`,
+ blocks:[
+ {t:`p`,h:`<h2>Why mock?</h2>`},
+ {t:`plain`,h:`A unit test should test ONE class in isolation. But real classes depend on other classes (a service depends on a repository, which depends on a database). Mocking replaces those dependencies with fake objects that you control. You tell the mock what to return, then verify your class did the right thing with that data.`},
+ {t:`p`,h:`<h2>Basic mocking</h2>`},
+ {t:`code`,cap:`Creating and using mocks`,code:`@ExtendWith(MockitoExtension.class)   // JUnit 5 + Mockito
+class OrderServiceTest {
+
+    @Mock                               // create a mock
+    private OrderRepository orderRepo;
+
+    @Mock
+    private PaymentGateway paymentGateway;
+
+    @InjectMocks                        // inject mocks into this
+    private OrderService orderService;
+
+    @Test
+    void shouldPlaceOrderSuccessfully() {
+        // ARRANGE: tell mocks what to return
+        Order order = new Order("item1", 1000.0);
+        when(paymentGateway.charge(1000.0))
+            .thenReturn(new PaymentResult(true, "txn-123"));
+        when(orderRepo.save(any(Order.class)))
+            .thenReturn(order);
+
+        // ACT: call the method under test
+        OrderResult result = orderService.placeOrder(order);
+
+        // ASSERT: check the result
+        assertTrue(result.isSuccess());
+
+        // VERIFY: check interactions
+        verify(paymentGateway).charge(1000.0);
+        verify(orderRepo).save(any(Order.class));
+        verify(paymentGateway, never()).refund(anyDouble());
+    }
+}`,use:`This is the classic pattern: Arrange (when/thenReturn) → Act (call method) → Assert (assertEquals) → Verify (verify calls).`},
+ {t:`p`,h:`<h2>Common Mockito patterns</h2>`},
+ {t:`code`,cap:`Patterns you will be asked about`,code:`// 1. Throw exception from mock
+when(repo.findById(999L))
+    .thenThrow(new NotFoundException("Order not found"));
+
+// 2. Argument capture — inspect what was passed
+ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+verify(orderRepo).save(captor.capture());
+Order saved = captor.getValue();
+assertEquals("CONFIRMED", saved.getStatus());
+
+// 3. Consecutive returns
+when(service.getToken())
+    .thenReturn("token-1")     // first call
+    .thenReturn("token-2");    // second call
+
+// 4. Answer — dynamic return based on input
+when(repo.findById(anyLong())).thenAnswer(invocation -> {
+    Long id = invocation.getArgument(0);
+    return id > 0 ? Optional.of(new Order(id)) : Optional.empty();
+});
+
+// 5. Spy — partial mock (real methods, some overridden)
+OrderService spy = spy(new OrderService());
+doReturn(true).when(spy).isWeekend();  // override this one
+spy.processOrder(order);               // rest is real
+
+// 6. Verify call count
+verify(emailService, times(1)).sendConfirmation(any());
+verify(emailService, never()).sendFailure(any());
+verify(repo, atLeastOnce()).save(any());`,use:`ArgumentCaptor is the most-asked advanced pattern. Spy is asked to test "what if I want to mock just one method?"  `},
+ {t:`p`,h:`<h2>Mock vs Stub vs Spy</h2>`},
+ {t:`two`,left:{h:`Mock`,b:`A completely fake object. All methods return defaults (null, 0, false) unless you configure them with when(). You verify interactions with verify(). Use for dependencies you want to control and check.`},
+ right:{h:`Spy`,b:`A real object with the ability to override specific methods. Everything runs for real except what you stub with doReturn(). Use when you need mostly real behavior but want to override one expensive/external call.`}},
+ {t:`mistake`,h:`Mocking the class you are testing. If you are testing OrderService, you should NEVER mock OrderService. Mock its dependencies (OrderRepository, PaymentGateway). If you find yourself mocking the class under test, your code is not testable — refactor it.`},
+ {t:`remember`,h:`<b>Interview tip:</b> When asked "When would you NOT use mocks?", say: (1) For value objects and DTOs — just create real ones. (2) For simple utility methods — test them directly. (3) For integration tests — the whole point is to test real interactions. Over-mocking makes tests brittle and tightly coupled to implementation.`}
+]},
+
+/* ---------- 4 ---------- */
+{id:`lesson-4`,track:`testing`,trackName:`Testing Course`,title:`Integration testing with Spring Boot`,min:12,
+ promise:`Spring Boot has powerful testing support. Interviewers expect you to know @SpringBootTest, @DataJpaTest, @WebMvcTest, and TestContainers.`,
+ blocks:[
+ {t:`p`,h:`<h2>Spring Boot test slices</h2>`},
+ {t:`plain`,h:`Spring Boot provides "test slices" — annotations that load only part of the application context. This makes tests faster than loading the entire application.`},
+ {t:`cards`,items:[
+   {h:`@SpringBootTest`,b:`Loads the FULL application context. Use for end-to-end integration tests. Slowest option. Add <code>webEnvironment = WebEnvironment.RANDOM_PORT</code> to start an actual server.`},
+   {h:`@WebMvcTest`,b:`Loads only the web layer (controllers, filters, advice). Does NOT load services or repositories. You mock them with @MockBean. Fastest for testing REST endpoints.`},
+   {h:`@DataJpaTest`,b:`Loads only JPA components (entities, repositories). Uses an embedded H2 database by default. Fast for testing queries and repository methods.`},
+   {h:`@MockBean`,b:`Replaces a Spring bean with a Mockito mock in the application context. Use in @WebMvcTest to mock services that the controller depends on.`}]},
+ {t:`code`,cap:`Testing a REST controller with @WebMvcTest`,code:`@WebMvcTest(OrderController.class)
+class OrderControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean    // Spring replaces the real bean with a mock
+    private OrderService orderService;
+
+    @Test
+    void shouldReturnOrderById() throws Exception {
+        Order order = new Order(1L, "Laptop", 50000.0);
+        when(orderService.findById(1L)).thenReturn(order);
+
+        mockMvc.perform(get("/api/orders/1")
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.name").value("Laptop"))
+            .andExpect(jsonPath("$.price").value(50000.0));
+    }
+
+    @Test
+    void shouldReturn404WhenOrderNotFound() throws Exception {
+        when(orderService.findById(99L))
+            .thenThrow(new NotFoundException("Not found"));
+
+        mockMvc.perform(get("/api/orders/99"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldCreateOrder() throws Exception {
+        String json = """
+            {"name": "Phone", "price": 20000.0}
+            """;
+        when(orderService.create(any())).thenReturn(new Order(2L, "Phone", 20000.0));
+
+        mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.id").value(2));
+    }
+}`,use:`@WebMvcTest loads only the controller. @MockBean replaces OrderService with a mock. MockMvc simulates HTTP requests without starting a server.`},
+ {t:`p`,h:`<h2>Testing repositories with @DataJpaTest</h2>`},
+ {t:`code`,cap:`Testing JPA queries`,code:`@DataJpaTest
+class OrderRepositoryTest {
+
+    @Autowired
+    private OrderRepository repo;
+
+    @Autowired
+    private TestEntityManager em;  // helper for test data setup
+
+    @Test
+    void shouldFindOrdersByStatus() {
+        em.persist(new Order("Laptop", 50000.0, "DELIVERED"));
+        em.persist(new Order("Phone", 20000.0, "PENDING"));
+        em.persist(new Order("Tablet", 30000.0, "DELIVERED"));
+        em.flush();
+
+        List<Order> delivered = repo.findByStatus("DELIVERED");
+
+        assertEquals(2, delivered.size());
+        assertTrue(delivered.stream()
+            .allMatch(o -> o.getStatus().equals("DELIVERED")));
+    }
+}`,use:`@DataJpaTest auto-configures an in-memory H2 database, sets up JPA, and rolls back transactions after each test.`},
+ {t:`p`,h:`<h2>TestContainers: real databases in tests</h2>`},
+ {t:`plain`,h:`H2 is fine for simple queries, but it behaves differently from MySQL/PostgreSQL for complex queries, JSON columns, and database-specific features. TestContainers spins up a real database in Docker for your tests.`},
+ {t:`code`,cap:`TestContainers with PostgreSQL`,code:`@SpringBootTest
+@Testcontainers
+class OrderIntegrationTest {
+
+    @Container
+    static PostgreSQLContainer<?> postgres =
+        new PostgreSQLContainer<>("postgres:15")
+            .withDatabaseName("testdb");
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Autowired
+    private OrderService service;
+
+    @Test
+    void shouldProcessOrderEndToEnd() {
+        OrderResult result = service.placeOrder(
+            new Order("Laptop", 50000.0));
+        assertNotNull(result.getId());
+        assertEquals("CONFIRMED", result.getStatus());
+    }
+}`,use:`@Container starts a real Postgres in Docker. @DynamicPropertySource injects the connection URL. The test runs against real PostgreSQL, not H2.`},
+ {t:`remember`,h:`<b>Interview answer:</b> "For unit tests, I use @WebMvcTest with @MockBean to test controllers in isolation. For repository tests, I use @DataJpaTest with H2. For integration tests that need real database behavior, I use TestContainers with the actual database our production uses."  `}
+]},
+
+/* ---------- 5 ---------- */
+{id:`lesson-5`,track:`testing`,trackName:`Testing Course`,title:`TDD and test design: writing tests that actually help`,min:10,
+ promise:`TDD is a common interview topic. This lesson covers the cycle, when it helps, when it does not, and how to write tests that survive refactoring.`,
+ blocks:[
+ {t:`p`,h:`<h2>The TDD cycle: Red → Green → Refactor</h2>`},
+ {t:`steps`,items:[
+   [`Red: Write a failing test.`,` Write a test for the behavior you want. It should fail because the code does not exist yet. This forces you to think about the API before the implementation.`],
+   [`Green: Write the minimum code to pass.`,` Do the simplest thing that makes the test pass. Do not optimize, do not handle edge cases yet. Just pass the test.`],
+   [`Refactor: Clean up.`,` Now improve the code. Remove duplication, improve names, extract methods. The tests protect you — if you break something, a test will fail.`],
+   [`Repeat.`,` Write the next failing test. Continue the cycle. Each cycle adds one behavior.`]]},
+ {t:`code`,cap:`TDD example: building a price calculator step by step`,code:`// STEP 1: Red — write the test first
+@Test void shouldCalculateBasePriceForSingleItem() {
+    PriceCalculator calc = new PriceCalculator();
+    assertEquals(100.0, calc.calculate(100.0, 1));
+}
+// This fails: PriceCalculator doesn't exist yet.
+
+// STEP 2: Green — minimum code
+class PriceCalculator {
+    double calculate(double price, int qty) {
+        return price * qty;
+    }
+}
+// Test passes!
+
+// STEP 3: Next test — add GST
+@Test void shouldAddGst() {
+    PriceCalculator calc = new PriceCalculator();
+    assertEquals(118.0, calc.calculate(100.0, 1), 0.01);
+}
+// Fails! Update calculate() to include GST.
+
+// STEP 4: Green again
+double calculate(double price, int qty) {
+    return price * qty * 1.18;
+}
+
+// STEP 5: Next test — bulk discount
+@Test void shouldApplyBulkDiscount() {
+    PriceCalculator calc = new PriceCalculator();
+    // 10% discount for qty > 10
+    assertEquals(1062.0, calc.calculate(100.0, 10), 0.01);
+}
+// And so on...`,use:`Each test adds ONE behavior. The code grows incrementally. You never write code without a test driving it.`},
+ {t:`p`,h:`<h2>When TDD helps and when it does not</h2>`},
+ {t:`two`,left:{h:`TDD works well for`,b:`Business logic with clear rules (pricing, validation, scoring). Utility methods and algorithms. Bug fixes (write a test that reproduces the bug, then fix it). Code with well-defined inputs and outputs.`},
+ right:{h:`TDD is awkward for`,b:`UI code (layouts, animations). Exploratory prototyping where requirements are unclear. Infrastructure code (database setup, config). Integration with external APIs you do not control.`}},
+ {t:`p`,h:`<h2>Writing tests that survive refactoring</h2>`},
+ {t:`plain`,h:`A brittle test breaks when you change implementation details, even though the behavior is the same. A good test only breaks when the actual behavior changes.`},
+ {t:`code`,cap:`Brittle vs resilient tests`,code:`// BRITTLE: Tests implementation details
+@Test void shouldCallRepositoryWithCorrectParams() {
+    service.createUser("John");
+    verify(repo).save(argThat(u ->
+        u.getName().equals("John")
+        && u.getCreatedAt() != null
+        && u.getRole().equals("USER")));
+    verify(emailService).send(any());
+    verify(auditLog).log("USER_CREATED", "John");
+    // If you change the ORDER of operations, test breaks.
+    // If you add a cache, test breaks.
+    // If you rename an internal method, test breaks.
+}
+
+// RESILIENT: Tests behavior/outcome
+@Test void shouldCreateUserWithDefaultRole() {
+    UserResult result = service.createUser("John");
+
+    assertEquals("John", result.getName());
+    assertEquals("USER", result.getRole());
+    assertNotNull(result.getId());
+}
+// Only breaks if the ACTUAL BEHAVIOR changes.`,use:`Test what it DOES, not how it does it. Verify outcomes, not interactions (unless the interaction IS the behavior, like sending an email).`},
+ {t:`remember`,h:`<b>Interview tip:</b> When asked "Do you practice TDD?", a good answer is: "I use TDD when it helps — especially for business logic, bug fixes, and algorithms. For exploratory work or UI, I write tests after. The goal is not religious TDD adherence, but high-quality tests that catch bugs and survive refactoring."  `},
+ {t:`check`,q:`You join a project with 95% code coverage but developers say "tests keep breaking on every refactor." What is wrong?`,a:`High coverage with brittle tests means the tests are verifying implementation details instead of behavior. They probably use too many verify() calls, test internal method calls, and assert on exact sequences. Fix by: (1) Rewriting tests to assert on outcomes/results, not interactions. (2) Using verify() only for side effects that ARE the behavior (email sent, event published). (3) Removing tests that add no value (testing getters/setters, testing framework behavior). Coverage numbers mean nothing if the tests do not catch real bugs.`}
+]},
+
+/* ---------- 6 ---------- */
+{id:`lesson-6`,track:`testing`,trackName:`Testing Course`,title:`Testing questions bank`,min:5,
+ promise:`Practice these testing interview questions.`,
+ blocks:[
+ {t:`qbank`,n:`Explain the testing pyramid.`,tag:`testing`,where:`Every company`,ask:`What is the testing pyramid and why does it matter?`,
+  quality:`Shows you understand test strategy, not just test writing`,
+  steps:[[`Unit tests at the base`,`70-80% of tests. Fast, isolated, test one class. Run in milliseconds.`],
+         [`Integration tests in the middle`,`15-20%. Test how components work together (DB, APIs, messaging).`],
+         [`E2E tests at the top`,`5-10%. Test full user flows. Slow, expensive, brittle. Use sparingly.`],
+         [`Why this shape`,`More unit tests = faster feedback, cheaper to maintain, easier to debug failures.`]],
+  trade:`E2E tests give more confidence per test, but they are slow and flaky. The pyramid balances confidence with speed.`,
+  follow:`How do you decide what level to test a feature at?`},
+
+ {t:`qbank`,n:`What is the difference between @Mock and @MockBean?`,tag:`spring`,where:`Spring Boot projects`,ask:`When do you use @Mock vs @MockBean in Spring Boot tests?`,
+  quality:`Tests understanding of Spring test context`,
+  steps:[[`@Mock (Mockito)`,`Creates a plain Mockito mock. Used in unit tests with @ExtendWith(MockitoExtension.class). No Spring context loaded.`],
+         [`@MockBean (Spring Boot)`,`Replaces an actual Spring bean in the application context with a mock. Used in @WebMvcTest, @SpringBootTest. Spring context is loaded.`],
+         [`When to use which`,`@Mock for unit tests (fast, no Spring). @MockBean for slice tests where you need the Spring context but want to mock a dependency.`]],
+  code:{cap:`Example`,code:`// Unit test — @Mock, no Spring\n@ExtendWith(MockitoExtension.class)\nclass ServiceTest {\n    @Mock OrderRepository repo;\n    @InjectMocks OrderService service;\n}\n\n// Integration test — @MockBean, with Spring\n@WebMvcTest(OrderController.class)\nclass ControllerTest {\n    @MockBean OrderService service;\n}`,use:`@Mock is faster. @MockBean is for when you need Spring's wiring.`},
+  trade:`@MockBean is slower because it loads the Spring context, but it tests the actual Spring wiring (AOP, proxies, transaction management).`,
+  follow:`When would you use @SpyBean?`},
+
+ {t:`qbank`,n:`How do you test a REST API endpoint?`,tag:`spring`,where:`Every Spring Boot interview`,ask:`Walk me through testing a POST endpoint.`,
+  quality:`Shows you can write practical tests`,
+  steps:[[`Use @WebMvcTest`,`Loads only the controller layer. Fast.`],
+         [`Mock the service with @MockBean`,`Replace the service bean that the controller calls.`],
+         [`Use MockMvc to send the request`,`mockMvc.perform(post("/api/orders").contentType(JSON).content(body))`],
+         [`Assert the response`,`.andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(1))`]],
+  code:{cap:`Full test`,code:`@WebMvcTest(OrderController.class)\nclass OrderControllerTest {\n    @Autowired MockMvc mockMvc;\n    @MockBean OrderService service;\n\n    @Test void shouldCreateOrder() throws Exception {\n        when(service.create(any())).thenReturn(new Order(1L, "item"));\n        mockMvc.perform(post("/api/orders")\n            .contentType(APPLICATION_JSON)\n            .content("{\\\"name\\\":\\\"item\\\"}") )\n            .andExpect(status().isCreated())\n            .andExpect(jsonPath("$.id").value(1));\n    }\n}`,use:`jsonPath uses the JSONPath library to check response body fields.`},
+  trade:`@WebMvcTest does not test the full request pipeline (filters, security). For that, use @SpringBootTest with TestRestTemplate.`,
+  follow:`How do you test authentication in your endpoints?`},
+
+ {t:`qbank`,n:`What is TDD and when do you use it?`,tag:`testing`,where:`Senior-level interviews`,ask:`Do you practice TDD? When is it useful?`,
+  quality:`Shows thoughtful approach, not dogmatic`,
+  steps:[[`Red-Green-Refactor cycle`,`Write a failing test → minimum code to pass → refactor. Repeat.`],
+         [`Works well for`,`Business logic, algorithms, bug fixes, code with clear inputs/outputs.`],
+         [`Not great for`,`UI code, exploratory prototyping, infrastructure, integration with external APIs.`],
+         [`Key benefit`,`Forces you to think about the API (what the method looks like from the caller's perspective) before the implementation.`]],
+  trade:`TDD adds upfront time but reduces debugging time and produces more testable designs. It is not about testing — it is about design.`,
+  follow:`Can you show me TDD for a simple calculator?`},
+
+ {t:`qbank`,n:`How do you handle test data for integration tests?`,tag:`testing`,where:`Senior-level interviews`,ask:`How do you manage test data setup and cleanup?`,
+  quality:`Shows real-world testing experience`,
+  steps:[[`@Transactional rollback`,`Spring's @DataJpaTest rolls back after each test. Data never persists between tests.`],
+         [`TestEntityManager`,`Spring Boot helper for inserting test data inside a test.`],
+         [`SQL scripts`,`@Sql("/test-data.sql") to load data before a test class. Good for complex setups.`],
+         [`TestContainers`,`Real database in Docker. Each test class gets a clean database.`],
+         [`Builder pattern`,`TestOrderBuilder.anOrder().withName("x").withPrice(100).build() — readable, reusable test data.`]],
+  trade:`@Transactional rollback is fastest but can mask real transaction issues. TestContainers is slowest but most realistic.`,
+  follow:`What if you need the same test data across many test classes?`}
+]}
+];
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+function fmt(n){
+  if(n>=1e9)return (n/1e9).toFixed(1)+' B';
+  if(n>=1e6)return (n/1e6).toFixed(1)+' M';
+  if(n>=1e3)return (n/1e3).toFixed(1)+' K';
+  return n<10?n.toFixed(1):String(Math.round(n));
+}
+function fmtBytes(n){var u=['B','KB','MB','GB','TB','PB'],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<10?n.toFixed(1):Math.round(n))+' '+u[i]}
+
+function renderBlock(b,host){
+  var n;
+  switch(b.t){
+  case 'p': host.appendChild(el('div','sec',b.h));break;
+  case 'plain': n=el('div','box');n.appendChild(el('div','label','In plain words'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'analogy': n=el('div','box plain');n.appendChild(el('div','label','Picture it'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'mistake': n=el('div','box mistake');n.appendChild(el('div','label','Common mistake'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'remember': n=el('div','box remember');n.appendChild(el('div','label','Remember this'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'steps':
+    n=el('ol','steps');
+    b.items.forEach(function(s){var li=el('li',null,'<div><b>'+s[0]+'</b>'+s[1]+'</div>');n.appendChild(li)});
+    host.appendChild(n);break;
+  case 'two':
+    n=el('div','two');
+    [b.a,b.b].forEach(function(x){n.appendChild(el('div',null,'<div class="h">'+x.h+'</div><p>'+x.b+'</p>'))});
+    host.appendChild(n);break;
+  case 'cards':
+    n=el('div','cards');
+    b.items.forEach(function(c){
+      n.appendChild(el('div','card','<h3>'+c.h+'</h3>'+(c.pic?'<div class="pic">'+c.pic+'</div>':'')+'<p>'+c.b+'</p>'+(c.small?'<p class="small">'+c.small+'</p>':'')));
+    });
+    host.appendChild(n);break;
+  case 'code':
+    n=el('div','sec');
+    var cap=el('div','cap'+(b.bad?' bad':'')+(b.good?' good':''),b.cap||'');
+    if(b.use)cap.className+=' use';
+    var pre=document.createElement('pre');pre.textContent=b.code;if(b.use)pre.className='use';
+    n.appendChild(cap);n.appendChild(pre);host.appendChild(n);break;
+  case 'check':
+    n=el('div','check');
+    n.appendChild(el('div','label','Check yourself'));
+    n.appendChild(el('p','q',b.q));
+    var btn=el('button','reveal','Think, then show the answer');btn.type='button';
+    var ans=el('div','ans',b.a);ans.hidden=true;
+    btn.addEventListener('click',function(){ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'Think, then show the answer':'Hide the answer'});
+    n.appendChild(btn);n.appendChild(ans);host.appendChild(n);break;
+  case 'qbank': host.appendChild(buildQbank(b.items));break;
+  case 'diagram': host.appendChild(buildDiagram(b));break;
+  case 'links':
+    n=el('div','links');
+    b.items.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent=x[0];n.appendChild(a)});
+    host.appendChild(n);break;
+  case 'calc': host.appendChild(buildCalc());break;
+  case 'stages': host.appendChild(buildStages());break;
+  case 'drill': host.appendChild(buildDrill());break;
+  }
+}
+
+function buildCalc(){
+  var box=el('div','check');
+  box.appendChild(el('div','label','Try it'));
+  box.appendChild(el('p',null,'Change the numbers and watch what moves. Start with the example from above.'));
+  box.appendChild(el('div','fields',
+    '<div class="field"><label for="c-dau">Daily users (millions)</label><input id="c-dau" type="number" min="0" step="any" value="10"></div>'+
+    '<div class="field"><label for="c-act">Actions per user per day</label><input id="c-act" type="number" min="0" step="any" value="20"></div>'+
+    '<div class="field"><label for="c-rpw">Reads for every 1 write</label><input id="c-rpw" type="number" min="0" step="any" value="10"></div>'));
+  var out=el('div','out');out.setAttribute('aria-live','polite');box.appendChild(out);
+  var msg=el('div','box');box.appendChild(msg);
+  function num(id){var v=parseFloat(box.querySelector(id).value);return isFinite(v)&&v>=0?v:0}
+  function run(){
+    var dau=num('#c-dau')*1e6,act=num('#c-act'),rpw=num('#c-rpw');
+    var day=dau*act,avg=day/86400,pk=avg*3,w=pk/(rpw+1),r=pk-w;
+    var data=day/(rpw+1)*1000*365;
+    out.innerHTML=
+      '<div><span>Requests per day</span><b>'+fmt(day)+'</b></div>'+
+      '<div><span>Average per second</span><b>'+fmt(avg)+'</b></div>'+
+      '<div><span>Busy-hour per second (x3)</span><b>'+fmt(pk)+'</b></div>'+
+      '<div><span>Reads per second at peak</span><b>'+fmt(r)+'</b></div>'+
+      '<div><span>Writes per second at peak</span><b>'+fmt(w)+'</b></div>'+
+      '<div><span>New data per year (1 KB per write)</span><b>'+fmtBytes(data)+'</b></div>';
+    var m;
+    if(r<1000&&w<500)m='<b>What this means:</b> one well-tuned database can handle this. Keep it simple.';
+    else if(r<10000)m='<b>What this means:</b> reads are the pressure. Add a cache and maybe read replicas.';
+    else m='<b>What this means:</b> reads are very high. You need a cache layer, and likely a CDN for static files.';
+    if(w>=5000)m+=' Writes are high too, so think about a queue and splitting the data.';
+    msg.innerHTML='<p>'+m+'</p>';
+  }
+  box.addEventListener('input',run);run();
+  return box;
+}
+
+function buildStages(){
+  var wrap=el('div','sec'),sel=2;
+  var row=el('div','row');wrap.appendChild(row);
+  var panel=el('div','check');panel.setAttribute('aria-live','polite');wrap.appendChild(panel);
+  function draw(){
+    Array.prototype.forEach.call(row.children,function(b,i){b.setAttribute('aria-pressed',i===sel?'true':'false')});
+    var s=STAGES[sel];
+    panel.innerHTML='<div><div class="label">What hurts</div><p>'+s.hurt+'</p></div>'+
+      '<div><div class="label">The fix</div><p>'+s.fix+'</p></div>'+
+      '<div><div class="label">What the fix costs</div><p>'+s.cost+'</p></div>';
+  }
+  STAGES.forEach(function(s,i){
+    var b=el('button','stage',s.l);b.type='button';
+    b.addEventListener('click',function(){sel=i;draw()});row.appendChild(b);
+  });
+  draw();return wrap;
+}
+
+function buildDiagram(b){
+  var spec=b.d,NS='http://www.w3.org/2000/svg';
+  function s(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+  var W=spec.w||420,byId={};
+  spec.nodes.forEach(function(n){
+    var hdr=n.k==='state'?34:(n.k==='note'?0:(n.s?38:28));
+    var ml=n.m?n.m.length:0;
+    if(n.k==='state')n.h=34;
+    else if(n.k==='note')n.h=ml*14+14;
+    else n.h=hdr+(ml?10+14*ml:0);
+    n.hdr=hdr;byId[n.id]=n;
+  });
+  var H=0;spec.nodes.forEach(function(n){H=Math.max(H,n.y+n.h)});H+=14;
+  var svg=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':spec.alt||''});
+  var defs=s('defs',{});
+  function marker(id,w,h,rx,ry,child){
+    var m=s('marker',{id:id,viewBox:'0 0 '+w+' '+h,refX:rx,refY:ry,markerWidth:w,markerHeight:h,markerUnits:'userSpaceOnUse',orient:'auto'});
+    m.appendChild(child);defs.appendChild(m);
+  }
+  var uid='m'+Math.floor(Math.random()*1e6);
+  marker(uid+'t',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-tri'}));
+  marker(uid+'o',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11','class':'mk-open'}));
+  marker(uid+'f',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-fill'}));
+  marker(uid+'d',14,12,0,6,s('path',{d:'M1,6 L7,1 L13,6 L7,11 z','class':'mk-tri'}));
+  svg.appendChild(defs);
+  function clip(n,tx,ty){
+    var cx=n.x+n.w/2,cy=n.y+n.h/2,dx=tx-cx,dy=ty-cy;
+    if(dx===0&&dy===0)return [cx,cy];
+    var t=Math.min(dx!==0?(n.w/2)/Math.abs(dx):1e9,dy!==0?(n.h/2)/Math.abs(dy):1e9);
+    return [cx+dx*t,cy+dy*t];
+  }
+  spec.edges.forEach(function(e){
+    var A=byId[e.a],B=byId[e.b];
+    var ax=A.x+A.w/2,ay=A.y+A.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
+    var dx=bx-ax,dy=by-ay,len=Math.sqrt(dx*dx+dy*dy)||1,o=e.o||0;
+    var nx=-dy/len*o,ny=dx/len*o;
+    var p1=clip(A,bx+nx,by+ny),p2=clip(B,ax+nx,ay+ny);
+    p1=[p1[0]+nx,p1[1]+ny];p2=[p2[0]+nx,p2[1]+ny];
+    var k=e.k||'arrow',dash=(k==='implements'||k==='uses');
+    var line=s('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],'class':'dg-e'+(dash?' dash':'')});
+    if(k==='extends'||k==='implements')line.setAttribute('marker-end','url(#'+uid+'t)');
+    else if(k==='uses')line.setAttribute('marker-end','url(#'+uid+'o)');
+    else if(k==='has'){line.setAttribute('marker-start','url(#'+uid+'d)');line.setAttribute('marker-end','url(#'+uid+'o)')}
+    else line.setAttribute('marker-end','url(#'+uid+'f)');
+    svg.appendChild(line);
+    if(e.l){
+      var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,lw=e.l.length*5.6+10;
+      svg.appendChild(s('rect',{x:mx-lw/2,y:my-8,width:lw,height:15,rx:3,'class':'dg-lb'}));
+      svg.appendChild(s('text',{x:mx,y:my+3.5,'class':'dg-l'},e.l));
+    }
+  });
+  spec.nodes.forEach(function(n){
+    var cls=n.k==='iface'?'dg-if':(n.k==='state'?'dg-st':(n.k==='note'?'dg-note':'dg-box'));
+    svg.appendChild(s('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:n.k==='state'?17:6,'class':cls}));
+    if(n.k==='note'){
+      (n.m||[]).forEach(function(l,i){svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+16+i*14,'class':'dg-n'},l))});
+      return;
+    }
+    if(n.s)svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+15,'class':'dg-s'},'«'+n.s+'»'));
+    svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+(n.k==='state'?22:(n.s?31:19)),'class':'dg-t'},n.t));
+    if(n.m&&n.m.length){
+      svg.appendChild(s('line',{x1:n.x,y1:n.y+n.hdr,x2:n.x+n.w,y2:n.y+n.hdr,'class':'dg-sep'}));
+      n.m.forEach(function(l,i){svg.appendChild(s('text',{x:n.x+8,y:n.y+n.hdr+6+(i+1)*14-3,'class':'dg-m'},l))});
+    }
+  });
+  var wrap=el('div','diagram');
+  wrap.appendChild(svg);
+  if(b.cap)wrap.appendChild(el('p','dcap',b.cap));
+  return wrap;
+}
+
+function buildQbank(items){
+  var wrap=el('div');
+  items.forEach(function(q){
+    var d=document.createElement('details');d.className='q';
+    var s=document.createElement('summary');
+    s.innerHTML='<span class="qleft"><span>'+q.n+'</span><span class="pill">'+q.tag+'</span></span>';
+    d.appendChild(s);
+    var b=el('div','qbody');
+    b.appendChild(el('p','where','<b>Seen in:</b> '+q.where));
+    b.appendChild(el('div','qsec','<div class="label">The question</div><p>'+q.ask+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">What matters most</div><p>'+q.quality+'</p>'));
+    var st=el('div','qsec','<div class="label">Walk through it</div>');
+    var ol=el('ol','steps');
+    q.steps.forEach(function(x){ol.appendChild(el('li',null,'<div><b>'+x[0]+'</b>'+x[1]+'</div>'))});
+    st.appendChild(ol);b.appendChild(st);
+    if(q.code){
+      var c=el('div','qsec');
+      c.appendChild(el('div','cap',q.code.cap));
+      var pre=document.createElement('pre');pre.textContent=q.code.code;c.appendChild(pre);
+      if(q.code.use){
+        c.appendChild(el('div','cap use','How it is used'));
+        var p2=document.createElement('pre');p2.className='use';p2.textContent=q.code.use;c.appendChild(p2);
+      }
+      b.appendChild(c);
+    }
+    b.appendChild(el('div','qsec','<div class="label">Trade-offs to say out loud</div><p>'+q.trade+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">Follow-ups to expect</div><p>'+q.follow+'</p>'));
+    d.appendChild(b);wrap.appendChild(d);
+  });
+  return wrap;
+}
+
+var P={lld:['Design a parking lot','Design an elevator system','Design Splitwise (shared expenses)','Design a library system','Design a vending machine','Design an LRU cache','Design a chess game','Design an ATM','Design a movie ticket booking system','Design a logging framework'],
+ hld:['Design a URL shortener','Design a news feed','Design a chat application','Design a video streaming service','Design a ride-hailing app','Design a notification system','Design a web crawler','Design search autocomplete','Design a payment system','Design a ticket booking system']};
+var timerState={remaining:1200,running:false,endAt:0,id:null};
+function buildDrill(){
+  var box=el('div','check'),kind='lld',cur='';
+  box.appendChild(el('div','label','Today\'s drill'));
+  var pill=el('span','pill','LLD');var pw=el('div');pw.appendChild(pill);box.appendChild(pw);
+  var prompt=el('p',null,'');prompt.style.cssText='font:600 1.2rem/1.4 var(--font-display)';box.appendChild(prompt);
+  var r1=el('div','row');
+  var bl=el('button','reveal','New LLD prompt'),bh=el('button','reveal','New HLD prompt');bl.type=bh.type='button';
+  r1.appendChild(bl);r1.appendChild(bh);box.appendChild(r1);
+  var time=el('div','timer','20:00');box.appendChild(time);
+  var phase=el('p',null,'Ready when you are.');box.appendChild(phase);
+  var r2=el('div','row');
+  var st=el('button','btn','Start'),rs=el('button','btn ghost','Reset');st.type=rs.type='button';
+  r2.appendChild(st);r2.appendChild(rs);box.appendChild(r2);
+  function pick(k){kind=k;var l=P[k],p=cur;while(p===cur)p=l[Math.floor(Math.random()*l.length)];cur=p;prompt.textContent=p;pill.textContent=k.toUpperCase()}
+  function render(){
+    var rem=timerState.remaining,m=Math.floor(rem/60),s=rem%60;
+    time.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    var el_=1200-rem,txt;
+    if(rem<=0)txt='Time. Now write one line: what did I skip or hand-wave?';
+    else if(!timerState.running&&el_===0)txt='Ready when you are. Talk out loud.';
+    else if(el_<300)txt='Clarify: ask questions, pick three must-haves and one key quality.';
+    else if(el_<900)txt=kind==='lld'?'Model: nouns, verbs, who owns what, what will change.':'Model: numbers, the two actions, smallest design, what breaks first.';
+    else txt='Stress and trade: two users at once, a new requirement, then the template sentence.';
+    phase.textContent=txt;
+    st.textContent=timerState.running?'Pause':(rem<=0||rem===1200?'Start':'Resume');
+  }
+  function tick(){
+    timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-Date.now())/1000));
+    if(timerState.remaining<=0){timerState.running=false;clearInterval(timerState.id);timerState.id=null}
+    render();
+  }
+  st.addEventListener('click',function(){
+    if(timerState.running){timerState.running=false;clearInterval(timerState.id);timerState.id=null;render();return}
+    if(timerState.remaining<=0)timerState.remaining=1200;
+    timerState.running=true;timerState.endAt=Date.now()+timerState.remaining*1000;
+    timerState.id=setInterval(tick,500);render();
+  });
+  rs.addEventListener('click',function(){timerState.running=false;clearInterval(timerState.id);timerState.id=null;timerState.remaining=1200;render()});
+  bl.addEventListener('click',function(){pick('lld');render()});
+  bh.addEventListener('click',function(){pick('hld');render()});
+  pick('lld');render();
+  return box;
+}
+
+/* ================= PAGE ================= */
+var cur=0;
+function idx(){
+  var h=(location.hash||'').replace('#','');
+  for(var i=0;i<L.length;i++)if(L[i].id===h)return i;
+  return 0;
+}
+function drawList(){
+  var host=$('#list');host.innerHTML='';
+  var last='';
+  L.forEach(function(l,i){
+    if(l.trackName!==last){last=l.trackName;host.appendChild(el('h3',null,l.trackName))}
+    var a=document.createElement('a');a.href='#'+l.id;
+    if(i===cur)a.setAttribute('aria-current','page');
+    a.innerHTML='<span class="n">'+(i+1)+'</span><span>'+l.title+'</span><span class="'+(done[l.id]?'tick':'min')+'">'+(done[l.id]?'&#10003; done':l.min+' min')+'</span>';
+    a.addEventListener('click',function(){closeList()});
+    host.appendChild(a);
+  });
+}
+function closeList(){$('#list').classList.remove('open');$('#menu-btn').setAttribute('aria-expanded','false')}
+$('#menu-btn').addEventListener('click',function(){
+  var o=$('#list').classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');
+});
+function meter(){
+  var n=0;L.forEach(function(l){if(done[l.id])n++});
+  $('#meter').style.width=Math.round(n/L.length*100)+'%';
+}
+function draw(){
+  cur=idx();
+  var l=L[cur];
+  document.body.setAttribute('data-track',l.track);
+  $('#where').textContent='Lesson '+(cur+1)+' of '+L.length+' · '+l.trackName;
+  var host=$('#lesson');host.innerHTML='';
+  var head=el('div');
+  head.appendChild(el('div','kicker',l.trackName+' · about '+l.min+' minutes'));
+  head.appendChild(el('h1',null,l.title));
+  head.appendChild(el('p','promise',l.promise));
+  host.appendChild(head);
+  l.blocks.forEach(function(b){renderBlock(b,host)});
+  var dr=el('label','done-row');
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[l.id];
+  cb.addEventListener('change',function(){if(cb.checked)done[l.id]=1;else delete done[l.id];save();meter();drawList()});
+  dr.appendChild(cb);dr.appendChild(el('span',null,'I finished this lesson'));
+  host.appendChild(dr);
+  var nav=el('div','nav');
+  var pv=el('button','btn ghost','Previous');pv.type='button';pv.disabled=cur===0;
+  var nx=el('button','btn',cur===L.length-1?'Back to lesson 1':'Next lesson');nx.type='button';
+  pv.addEventListener('click',function(){if(cur>0)location.hash=L[cur-1].id});
+  nx.addEventListener('click',function(){location.hash=L[cur===L.length-1?0:cur+1].id});
+  nav.appendChild(pv);nav.appendChild(nx);host.appendChild(nav);
+  meter();drawList();
+}
+window.addEventListener('hashchange',function(){draw();window.scrollTo(0,0)});
+draw();
+})();
+</script>

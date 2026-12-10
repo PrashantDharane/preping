@@ -82,6 +82,15 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
     <a class="go" id="today-link" href="course.html#lesson-1">Start lesson 1</a>
   </section>
 
+  <a class="card qbcard" id="card-qa" style="--c:var(--trap)" href="qa.html">
+      <span class="meta">New: 200 questions, growing</span>
+      <h2>Question Bank: trick questions, one at a time</h2>
+      <p>Short cards with the answer, an everyday-words explanation and code you can read on a phone. Built from a real mock interview. Filter by topic, show only trap questions, and mark what to revise.</p>
+      <div class="bar"><i id="bar-qa"></i></div>
+      <span class="prog" id="prog-qa">0 of 200 marked got it</span>
+      <span class="open">Open the Question Bank</span>
+  </a>
+
   <section aria-label="Design">
     <div class="sec-h"><h2>Design</h2><p>Low-level design, high-level design and the patterns behind them.</p></div>
     <div class="cards">
@@ -102,6 +111,15 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
       <div class="bar"><i id="bar-pat"></i></div>
       <span class="prog" id="prog-pat">0 of 13 done</span>
       <span class="open">Open the patterns course</span>
+    </a>
+    <a class="card" id="card-sysdesign" style="--c:var(--hld)" href="system-design.html">
+      <span class="meta">12 lessons</span>
+      <h2>System Design</h2>
+      <p>Classic system design interviews: URL shortener, chat app, payment system, e-commerce and more, with diagrams, capacity math and trade-offs.</p>
+      <ul><li>12 designs asked at Flipkart, Razorpay, PhonePe, CRED</li><li>Back-of-envelope estimation, step by step</li><li>Scaling patterns: sharding, replication, CAP theorem</li></ul>
+      <div class="bar"><i id="bar-sysdesign"></i></div>
+      <span class="prog" id="prog-sysdesign">0 of 12 done</span>
+      <span class="open">Open the system design course</span>
     </a>
     </div>
   </section>
@@ -151,6 +169,15 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
       <span class="prog" id="prog-spring">0 of 6 done</span>
       <span class="open">Open the Spring course</span>
     </a>
+    <a class="card" id="card-testing" style="--c:var(--lld)" href="testing.html">
+      <span class="meta">6 lessons</span>
+      <h2>Testing</h2>
+      <p>JUnit 5, Mockito, Spring Boot test slices and TDD. The testing knowledge senior devs are expected to have.</p>
+      <ul><li>JUnit 5 features: parameterized, nested, assertThrows</li><li>Mockito: mock vs spy, ArgumentCaptor, @MockBean</li><li>@WebMvcTest, @DataJpaTest, TestContainers</li></ul>
+      <div class="bar"><i id="bar-testing"></i></div>
+      <span class="prog" id="prog-testing">0 of 6 done</span>
+      <span class="open">Open the testing course</span>
+    </a>
     </div>
   </section>
 
@@ -183,6 +210,45 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
       <div class="bar"><i id="bar-devops"></i></div>
       <span class="prog" id="prog-devops">0 of 7 done</span>
       <span class="open">Open the DevOps course</span>
+    </a>
+    <a class="card" id="card-sql" style="--c:var(--practice)" href="sql.html">
+      <span class="meta">7 lessons</span>
+      <h2>SQL mastery</h2>
+      <p>Window functions, EXPLAIN plans, tricky queries and schema design. The SQL that separates juniors from seniors.</p>
+      <ul><li>5 window function patterns: RANK, LAG, running totals</li><li>EXPLAIN output decoded: what each row means</li><li>Consecutive days, Nth highest, pivot — patterns that repeat</li></ul>
+      <div class="bar"><i id="bar-sql"></i></div>
+      <span class="prog" id="prog-sql">0 of 7 done</span>
+      <span class="open">Open the SQL course</span>
+    </a>
+    </div>
+  </section>
+
+  <section aria-label="Soft skills">
+    <div class="sec-h"><h2>Soft skills</h2><p>The behavioral round, HR questions and salary negotiation.</p></div>
+    <div class="cards">
+    <a class="card" id="card-behavioral" style="--c:var(--bank)" href="behavioral.html">
+      <span class="meta">4 lessons</span>
+      <h2>Behavioral and HR round</h2>
+      <p>The 15 questions that always get asked, STAR method scripts, salary negotiation and a story worksheet you can print.</p>
+      <ul><li>STAR method with ADHD-specific tips</li><li>Salary negotiation scripts that work in India</li><li>Print-ready worksheet: fill in your 7 stories before the interview</li></ul>
+      <div class="bar"><i id="bar-behavioral"></i></div>
+      <span class="prog" id="prog-behavioral">0 of 4 done</span>
+      <span class="open">Open the behavioral course</span>
+    </a>
+    </div>
+  </section>
+
+  <section aria-label="Quick reference">
+    <div class="sec-h"><h2>Quick reference</h2><p>Cheat sheets for a last-minute review before the interview.</p></div>
+    <div class="cards">
+    <a class="card" id="card-cheatsheets" style="--c:var(--pat)" href="cheatsheets.html">
+      <span class="meta">7 lessons</span>
+      <h2>Cheat sheets</h2>
+      <p>One-page quick-reference cards for every topic. Glance at these 10 minutes before the interview.</p>
+      <ul><li>Collections, streams, exceptions — all on one page</li><li>Spring annotations, bean scopes, config priority</li><li>SQL joins, window functions, tricky patterns</li></ul>
+      <div class="bar"><i id="bar-cheatsheets"></i></div>
+      <span class="prog" id="prog-cheatsheets">0 of 7 done</span>
+      <span class="open">Open the cheat sheets</span>
     </a>
     </div>
   </section>
@@ -217,6 +283,18 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
       <a class="chip" style="--c:var(--practice)" href="dsa.html#lesson-14">DSA confidence plan</a>
       <a class="chip" style="--c:var(--start)" href="devops.html#lesson-3">Kubernetes objects</a>
       <a class="chip" style="--c:var(--start)" href="devops.html#lesson-7">DevOps questions</a>
+      <a class="chip" style="--c:var(--hld)" href="system-design.html#lesson-3">Design: URL shortener</a>
+      <a class="chip" style="--c:var(--hld)" href="system-design.html#lesson-8">Design: payments</a>
+      <a class="chip" style="--c:var(--hld)" href="system-design.html#lesson-10">Scaling patterns</a>
+      <a class="chip" style="--c:var(--practice)" href="sql.html#lesson-2">Window functions</a>
+      <a class="chip" style="--c:var(--practice)" href="sql.html#lesson-5">Tricky SQL queries</a>
+      <a class="chip" style="--c:var(--bank)" href="behavioral.html#lesson-2">Top 15 behavioral Qs</a>
+      <a class="chip" style="--c:var(--bank)" href="behavioral.html#lesson-3">Salary negotiation</a>
+      <a class="chip" style="--c:var(--lld)" href="testing.html#lesson-2">JUnit 5</a>
+      <a class="chip" style="--c:var(--lld)" href="testing.html#lesson-3">Mockito</a>
+      <a class="chip" style="--c:var(--pat)" href="cheatsheets.html#lesson-1">Java cheat sheet</a>
+      <a class="chip" style="--c:var(--pat)" href="cheatsheets.html#lesson-2">Spring cheat sheet</a>
+      <a class="chip" style="--c:var(--pat)" href="cheatsheets.html#lesson-4">DSA cheat sheet</a>
     </div>
   </section>
 
@@ -229,6 +307,8 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
       <li><a href="data.html#lesson-8">SQL and JPA questions</a></li>
       <li><a href="course.html#lesson-15">HLD questions</a> and <a href="course.html#lesson-16">LLD questions</a></li>
       <li><a href="auth.html#lesson-7">Auth questions</a>, then <a href="devops.html#lesson-7">DevOps questions</a></li>
+      <li><a href="behavioral.html#lesson-2">Top 15 behavioral questions</a> (write your STAR answers the night before)</li>
+      <li><a href="cheatsheets.html#lesson-1">Java cheat sheet</a> and <a href="cheatsheets.html#lesson-2">Spring cheat sheet</a> (10 minutes before the interview)</li>
     </ol>
     <p class="foot">Every question page says what the interviewer is looking for. Say your answer out loud before you open it.</p>
   </section>
@@ -237,11 +317,12 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
     <span class="label">A suggested order</span>
     <div class="path">
       <div class="row"><span class="d">Week 1</span><span>Full course, lessons 1 to 7: the habit, then LLD thinking. One lesson a day.</span></div>
-      <div class="row"><span class="d">Week 2</span><span>Full course, lessons 8 to 12: HLD thinking, then a full design talked through. Then the design patterns course.</span></div>
-      <div class="row"><span class="d">Week 3</span><span>Java core and versions, then concurrency and JVM.</span></div>
-      <div class="row"><span class="d">Week 4</span><span>Spring Boot internals, then SQL, JPA and Kafka.</span></div>
-      <div class="row"><span class="d">Week 5</span><span>Auth and security, then Docker, Kubernetes and CI/CD.</span></div>
-      <div class="row"><span class="d">Weeks 6 to 8</span><span>Question banks only. Pick five questions a day across topics and answer them out loud.</span></div>
+      <div class="row"><span class="d">Week 2</span><span>Full course, lessons 8 to 12: HLD thinking. Then the design patterns course.</span></div>
+      <div class="row"><span class="d">Week 3</span><span>Java core and versions, then concurrency and JVM. Then testing.</span></div>
+      <div class="row"><span class="d">Week 4</span><span>Spring Boot internals, then SQL, JPA and Kafka. Then the SQL mastery course.</span></div>
+      <div class="row"><span class="d">Week 5</span><span>System design course: 2 designs a day. Auth and security. Docker, Kubernetes and CI/CD.</span></div>
+      <div class="row"><span class="d">Week 6</span><span>Behavioral round prep: fill in the story worksheet, practice STAR out loud. Read salary negotiation.</span></div>
+      <div class="row"><span class="d">Weeks 7 to 8</span><span>Question banks only. Five questions a day across topics, out loud. Use the cheat sheets for quick review before each mock.</span></div>
       <div class="row"><span class="d">Every day</span><span>One DSA block (about 75 minutes, see the DSA confidence plan), plus the 20-minute design drill in lesson 13 of the full course. Do the smallest version on bad days.</span></div>
     </div>
   </section>
@@ -252,10 +333,14 @@ h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em;margin-t
 <script>
 (function(){
 'use strict';
-var COURSES=[{"k": "course", "key": "design-course-v1", "n": 30, "file": "course.html", "name": "Full course"}, {"k": "pat", "key": "design-patterns-v1", "n": 13, "file": "design-patterns.html", "name": "Design patterns"}, {"k": "jcore", "key": "java-core-v1", "n": 7, "file": "java-core.html", "name": "Java core and versions 8 to 21"}, {"k": "deep", "key": "java-deep-v1", "n": 7, "file": "java-deep.html", "name": "Concurrency and JVM"}, {"k": "spring", "key": "spring-course-v1", "n": 6, "file": "spring.html", "name": "Spring Boot internals"}, {"k": "data", "key": "data-course-v1", "n": 9, "file": "data.html", "name": "SQL, JPA and Kafka"}, {"k": "auth", "key": "auth-course-v1", "n": 7, "file": "auth.html", "name": "Auth and security"}, {"k": "devops", "key": "devops-course-v1", "n": 7, "file": "devops.html", "name": "Docker, Kubernetes, CI/CD"}, {"k": "dsa", "key": "dsa-v1", "n": 14, "file": "dsa.html", "name": "DSA and coding rounds"}];
+var COURSES=[{"k": "course", "key": "design-course-v1", "n": 30, "file": "course.html", "name": "Full course"}, {"k": "pat", "key": "design-patterns-v1", "n": 13, "file": "design-patterns.html", "name": "Design patterns"}, {"k": "jcore", "key": "java-core-v1", "n": 7, "file": "java-core.html", "name": "Java core and versions 8 to 21"}, {"k": "deep", "key": "java-deep-v1", "n": 7, "file": "java-deep.html", "name": "Concurrency and JVM"}, {"k": "spring", "key": "spring-course-v1", "n": 6, "file": "spring.html", "name": "Spring Boot internals"}, {"k": "data", "key": "data-course-v1", "n": 9, "file": "data.html", "name": "SQL, JPA and Kafka"}, {"k": "auth", "key": "auth-course-v1", "n": 7, "file": "auth.html", "name": "Auth and security"}, {"k": "devops", "key": "devops-course-v1", "n": 7, "file": "devops.html", "name": "Docker, Kubernetes, CI/CD"}, {"k": "dsa", "key": "dsa-v1", "n": 14, "file": "dsa.html", "name": "DSA and coding rounds"}, {"k": "sysdesign", "key": "sysdesign-v1", "n": 12, "file": "system-design.html", "name": "System Design"}, {"k": "sql", "key": "sql-v1", "n": 7, "file": "sql.html", "name": "SQL mastery"}, {"k": "behavioral", "key": "behavioral-v1", "n": 4, "file": "behavioral.html", "name": "Behavioral and HR round"}, {"k": "testing", "key": "testing-v1", "n": 6, "file": "testing.html", "name": "Testing"}, {"k": "cheatsheets", "key": "cheatsheets-v1", "n": 7, "file": "cheatsheets.html", "name": "Cheat sheets"}];
 function load(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){return {}}}
 function count(o){var n=0;for(var k in o)if(o[k])n++;return n}
 function set(id,txt){var e=document.getElementById(id);if(e)e.textContent=txt}
+var qm={};try{qm=JSON.parse(localStorage.getItem('qa-v1')||'{}')||{};}catch(e){}
+var qk=0;for(var qid in qm){if(qm[qid]==='k')qk++;}
+var qb=document.getElementById('bar-qa');if(qb)qb.style.width=(100*qk/200)+'%';
+var qp=document.getElementById('prog-qa');if(qp)qp.textContent=qk+' of 200 marked got it';
 var state=COURSES.map(function(c){var o=load(c.key);return {c:c,o:o,d:count(o)}});
 var any=false;
 state.forEach(function(s){
