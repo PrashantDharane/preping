@@ -171,6 +171,18 @@ details.q[open]>summary{border-bottom:1px solid var(--line)}
 .links{display:flex;flex-direction:column;gap:8px}
 .links a{color:var(--accent);word-break:break-word}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){
+  .wrap{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .lesson{gap:16px}
+  .block{padding:14px;border-radius:12px}
+  .block pre{font-size:.76rem;padding:10px;border-radius:10px}
+  .block code{font-size:.82em}
+  h2{font-size:1.15rem}
+  .bar{padding:0 10px}
+  .bar .homelink{font-size:.78rem;padding:5px 10px}
+  details.q>summary{padding:12px 14px;font-size:.95rem}
+  .qbody{padding:14px}
+}
 </style>
 
 
