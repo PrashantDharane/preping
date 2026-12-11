@@ -1,4 +1,5 @@
 <title>Question Bank</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,6 +100,14 @@ h1{font-size:1.5rem}
 .dock button.again{flex:1 1 auto;border-color:var(--trap);color:var(--trap)}
 .qcard{scroll-margin-top:10px}
 .pos{font:500 .8rem var(--font-mono);color:var(--muted);text-align:center}
+@media(max-width:500px){
+  .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .q{font-size:1.1rem}
+  .chip{padding:8px 12px;font-size:.85rem}
+  .seg button{padding:10px 12px}
+  .dock button{min-height:52px;font-size:1rem}
+  pre{font-size:.78rem;padding:12px}
+}
 </style>
 <div class="wrap">
   <div class="topbar"><a class="homelink" href="index.html">Home</a><span class="kicker">Question bank</span></div>
