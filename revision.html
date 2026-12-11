@@ -1,0 +1,680 @@
+<title>Daily Revision – Interview Quick Bites</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F6F5F1; --surface:#FFFFFF; --surface-2:#EDEBE4; --fg:#1D2530; --muted:#556170; --line:#DAD7CD;
+  --start:#4B3FA8; --lld:#0B6B6A; --hld:#244A8F; --practice:#9A4A12; --bank:#8A2D63; --pat:#3F6B1F;
+  --accent:var(--start);
+  --start-soft:#E7E4F7; --bank-soft:#F6E1EE; --pat-soft:#E3F0D3; --accent-soft:var(--start-soft); --lld-soft:#D9EFED; --hld-soft:#E0E8F8; --practice-soft:#F8E6D6;
+  --good:#17794A; --good-soft:#DCF2E6; --bad:#B3261E; --bad-soft:#FBE2DF; --warn-soft:#FBEBCD; --warn:#8A4B00;
+  --code-bg:#F0EEE7; --on-accent:#FFFFFF;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+    --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+    --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+    --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+    --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --surface:#18202A; --surface-2:#202B37; --fg:#E7ECF2; --muted:#A0AEBD; --line:#2C3947;
+  --start:#B6A9FF; --lld:#5FD6CB; --hld:#8DB2FF; --practice:#F0B27A; --bank:#F2A0CE; --pat:#A8DB6B;
+  --start-soft:#2A2550; --bank-soft:#3A1830; --pat-soft:#1F3318; --lld-soft:#12363A; --hld-soft:#1A2B4D; --practice-soft:#3A2616;
+  --good:#5CD39A; --good-soft:#143525; --bad:#FF8A80; --bad-soft:#3A1B19; --warn-soft:#352A12; --warn:#F2B45C;
+  --code-bg:#0D1218; --on-accent:#10151C; color-scheme:dark;
+}
+body[data-track="start"]{--accent:var(--start);--accent-soft:var(--start-soft)}
+body[data-track="lld"]{--accent:var(--lld);--accent-soft:var(--lld-soft)}
+body[data-track="hld"]{--accent:var(--hld);--accent-soft:var(--hld-soft)}
+body[data-track="practice"]{--accent:var(--practice);--accent-soft:var(--practice-soft)}
+body[data-track="bank"]{--accent:var(--bank);--accent-soft:var(--bank-soft)}
+body[data-track="patterns"]{--accent:var(--pat);--accent-soft:var(--pat-soft)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.75 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+p{margin:0}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-block:0 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:12px}
+.bar .where{flex:1;min-width:0;font:500 .85rem var(--font-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem}
+body[data-track="spring"]{--accent:var(--bank);--accent-soft:var(--bank-soft)}
+.homelink{color:var(--accent);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 4px}
+.meter{height:4px;background:var(--surface-2)}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* lesson list */
+.list{display:none;padding:16px 0 8px}
+.list.open{display:block}
+.list h3{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.list a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--fg);font-size:.98rem}
+.list a:hover{background:var(--surface-2)}
+.list a[aria-current="page"]{background:var(--surface);border:1px solid var(--line)}
+.list .n{font:500 .8rem var(--font-mono);color:var(--muted)}
+.list .tick{font-size:.85rem;color:var(--good)}
+.list .min{font:400 .75rem var(--font-mono);color:var(--muted)}
+
+/* lesson */
+.lesson{padding-top:36px;display:flex;flex-direction:column;gap:28px}
+.kicker{font:600 .78rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lesson h1{font-size:clamp(1.9rem,5vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.promise{color:var(--muted);font-size:1.08rem;margin-top:10px}
+.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.label{font:600 .75rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sec h2{font-size:1.3rem;font-weight:600}
+.sec p+p{margin-top:2px}
+b,strong{font-weight:600}
+.box{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;background:var(--accent-soft)}
+.box.plain{background:var(--surface);border:1px solid var(--line)}
+.box.mistake{background:var(--bad-soft)}
+.box.mistake .label{color:var(--bad)}
+.box.remember{background:var(--warn-soft)}
+.box.remember .label{color:var(--warn)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 .85rem var(--font-mono);display:grid;place-items:center;margin-top:2px}
+ol.steps b{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+.two>div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;min-width:0}
+.two .h{font:600 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{font-size:1.05rem}
+.card .pic{color:var(--accent);font-weight:600;font-size:.95rem}
+.card .small{color:var(--muted);font-size:.93rem}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:400 .84rem/1.6 var(--font-mono);tab-size:2}
+.cap{font:500 .75rem var(--font-mono);color:var(--muted);margin-bottom:-4px}
+.cap.bad{color:var(--bad)} .cap.good{color:var(--good)}
+.cap.use{color:var(--accent);font-weight:600}
+pre.use{border-left:3px solid var(--accent)}
+.check{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.check .q{font-weight:600}
+.reveal{align-self:flex-start;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.ans{background:var(--good-soft);border-radius:10px;padding:12px 14px}
+.ans[hidden]{display:none}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.done-row{display:flex;align-items:center;gap:10px}
+.done-row input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* calculator + timer */
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.fields{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.85rem;color:var(--muted)}
+.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 1rem var(--font-mono)}
+.out{display:flex;flex-direction:column}
+.out div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.out span{color:var(--muted);font-size:.95rem}
+.out b{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.timer{font:500 clamp(2.6rem,9vw,3.6rem)/1 var(--font-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stage{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:500 .85rem var(--font-mono)}
+.stage[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+code{font:500 .86em var(--font-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre code{padding:0;background:none}
+
+/* diagrams */
+.diagram{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.diagram svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.diagram .dcap{font-size:.88rem;color:var(--muted);text-align:center}
+.dg-box{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.2}
+.dg-if{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-st{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.dg-note{fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:4 3}
+.dg-sep{stroke:var(--muted);stroke-width:1;opacity:.6}
+.dg-t{font:600 12.5px var(--font-display);fill:var(--fg);text-anchor:middle}
+.dg-s{font:italic 400 10px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-m{font:400 10.5px var(--font-mono);fill:var(--fg)}
+.dg-n{font:400 10.5px var(--font-mono);fill:var(--muted);text-anchor:middle}
+.dg-e{stroke:var(--muted);stroke-width:1.4;fill:none}
+.dg-e.dash{stroke-dasharray:5 4}
+.dg-lb{fill:var(--surface)}
+.dg-l{font:500 10.5px var(--font-body);fill:var(--fg);text-anchor:middle}
+.mk-tri{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.mk-open{fill:none;stroke:var(--muted);stroke-width:1.4}
+.mk-fill{fill:var(--muted);stroke:none}
+/* question bank */
+details.q{border:1px solid var(--line);background:var(--surface);border-radius:14px}
+details.q+details.q{margin-top:10px}
+details.q>summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 1.05rem/1.3 var(--font-display)}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary::after{content:"+";font:500 1.3rem var(--font-mono);color:var(--accent);flex:none}
+details.q[open]>summary::after{content:"\2212"}
+details.q[open]>summary{border-bottom:1px solid var(--line)}
+.qleft{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.qbody{padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.qbody .where{font-size:.9rem;color:var(--muted)}
+.qsec{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qlist{margin:0;padding-left:20px}
+.qlist li+li{margin-top:6px}
+.links{display:flex;flex-direction:column;gap:8px}
+.links a{color:var(--accent);word-break:break-word}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){
+  .wrap{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .lesson{gap:16px}
+  .block{padding:14px;border-radius:12px}
+  .block pre{font-size:.76rem;padding:10px;border-radius:10px}
+  .block code{font-size:.82em}
+  h2{font-size:1.15rem}
+  .bar{padding:0 10px}
+  .bar .homelink{font-size:.78rem;padding:5px 10px}
+  details.q>summary{padding:12px 14px;font-size:.95rem}
+  .qbody{padding:14px}
+}
+</style>
+
+
+<div class="wrap">
+  <div class="bar">
+    <a class="homelink" href="index.html">Home</a>
+    <span class="where" id="where">Lesson 1</span>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="list">All lessons</button>
+  </div>
+  <div class="meter"><i id="meter"></i></div>
+  <nav class="list" id="list" aria-label="Lessons"></nav>
+  <main class="lesson" id="lesson"></main>
+</div>
+
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var KEY='revision-v1';
+var done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+/* ================= CONTENT ================= */
+var L=[
+{id:`lesson-1`,title:`Java Memory Model`,blocks:[
+{t:`cards`,items:[
+{front:`Where do objects live?`,back:`Heap — shared across threads, managed by GC`},
+{front:`Where do local variables live?`,back:`Stack — per-thread, auto-cleaned on method exit`},
+{front:`What is Metaspace?`,back:`Stores class metadata (replaced PermGen in Java 8). Grows by default, lives in native memory`},
+{front:`String Pool location?`,back:`Heap (moved from PermGen in Java 7). Interned strings are deduplicated here`},
+{front:`Stack vs Heap speed?`,back:`Stack is faster — LIFO allocation/deallocation. Heap needs GC`}
+]}
+]},
+{id:`lesson-2`,title:`Collections Cheat Sheet`,blocks:[
+{t:`cards`,items:[
+{front:`ArrayList vs LinkedList?`,back:`ArrayList: O(1) random access, slow insert/delete mid-list. LinkedList: O(1) insert/delete at known position, O(n) access`},
+{front:`HashMap capacity formula?`,back:`Default: 16 buckets, load factor 0.75. Resizes at 12 entries (16 × 0.75). Always power of 2`},
+{front:`When HashMap becomes a tree?`,back:`Bucket converts LinkedList → Red-Black tree at 8 nodes (TREEIFY_THRESHOLD), back to list at 6`},
+{front:`ConcurrentHashMap vs Hashtable?`,back:`CHM: segment-level locking (Java 7) → CAS + synchronized on bin (Java 8). Hashtable: single lock on entire map`},
+{front:`TreeMap order?`,back:`Sorted by natural order or Comparator. Red-Black tree underneath. O(log n) for get/put`},
+{front:`LinkedHashMap use case?`,back:`Maintains insertion order (or access order). Perfect for LRU cache implementation`},
+{front:`Set uniqueness?`,back:`HashSet uses HashMap internally (value = dummy object). TreeSet uses TreeMap. LinkedHashSet keeps insertion order`}
+]}
+]},
+{id:`lesson-3`,title:`Concurrency Essentials`,blocks:[
+{t:`cards`,items:[
+{front:`volatile keyword?`,back:`Guarantees visibility across threads. No caching in CPU registers. Does NOT guarantee atomicity`},
+{front:`synchronized vs ReentrantLock?`,back:`synchronized: implicit, auto-release. ReentrantLock: tryLock(), timed waits, fairness, interruptible. Prefer synchronized unless you need these features`},
+{front:`CompletableFuture vs Future?`,back:`Future: blocking get(). CompletableFuture: thenApply, thenCompose, allOf, exceptionally — non-blocking chaining`},
+{front:`ThreadLocal purpose?`,back:`Per-thread variable copy. Use: request context, DB connections, SimpleDateFormat. Beware: memory leaks with thread pools — always call remove()`},
+{front:`What causes deadlock?`,back:`4 conditions: Mutual exclusion, Hold-and-wait, No preemption, Circular wait. Break any one to prevent deadlock`},
+{front:`Atomic classes trick?`,back:`AtomicInteger, AtomicReference use CAS (Compare-And-Swap) — CPU instruction, no locks. Lock-free thread safety`},
+{front:`Virtual threads (Java 21)?`,back:`Lightweight, managed by JVM (not OS). Platform thread = 1 OS thread. Virtual thread = many per platform thread. Ideal for I/O-bound tasks`}
+]}
+]},
+{id:`lesson-4`,title:`JVM & GC Quick Hits`,blocks:[
+{t:`cards`,items:[
+{front:`GC generations?`,back:`Young Gen (Eden + S0 + S1) → Old Gen → Metaspace. Most objects die young (weak generational hypothesis)`},
+{front:`G1 vs ZGC?`,back:`G1: region-based, default since Java 9, pause < 200ms. ZGC: colored pointers, < 1ms pause, great for large heaps (Java 15+)`},
+{front:`Stop-the-world?`,back:`All app threads pause during GC. G1 minimizes it. ZGC/Shenandoah do concurrent collection`},
+{front:`-Xms vs -Xmx?`,back:`-Xms: initial heap. -Xmx: maximum heap. Set them equal in production to avoid resize overhead`},
+{front:`Class loading order?`,back:`Bootstrap (rt.jar) → Extension/Platform → Application → Custom. Parent-first delegation model`},
+{front:`JIT compilation?`,back:`C1 (client): fast compile, less optimization. C2 (server): slower compile, aggressive optimization. Tiered: C1 first, then C2 for hot methods`}
+]}
+]},
+{id:`lesson-5`,title:`Spring Boot Core`,blocks:[
+{t:`cards`,items:[
+{front:`@Component vs @Bean?`,back:`@Component: class-level, auto-detected via classpath scanning. @Bean: method-level in @Configuration, manual wiring, good for 3rd-party classes`},
+{front:`Singleton vs Prototype scope?`,back:`Singleton (default): one instance per container. Prototype: new instance each time. Injecting prototype into singleton? Use ObjectFactory or @Lookup`},
+{front:`@Transactional propagation default?`,back:`REQUIRED — joins existing transaction or creates new one. REQUIRES_NEW: always new. NESTED: savepoint within existing`},
+{front:`Spring Boot auto-config order?`,back:`@Conditional checks → META-INF/spring.factories → @EnableAutoConfiguration → property overrides → user @Configuration wins`},
+{front:`@Autowired by type fails?`,back:`Multiple beans of same type → use @Qualifier("name") or @Primary on preferred bean`},
+{front:`Profiles trick?`,back:`@Profile("dev") activates only in that env. spring.profiles.active=dev,metrics — multiple allowed. @Profile("!prod") = everywhere except prod`},
+{front:`ApplicationContext vs BeanFactory?`,back:`BeanFactory: lazy init, basic DI. ApplicationContext: extends BeanFactory + events, i18n, AOP, eager init. Always use ApplicationContext`}
+]}
+]},
+{id:`lesson-6`,title:`REST API Design`,blocks:[
+{t:`cards`,items:[
+{front:`PUT vs PATCH?`,back:`PUT: full replacement (idempotent). PATCH: partial update. PUT /users/1 replaces entire user. PATCH /users/1 updates only sent fields`},
+{front:`HTTP status codes?`,back:`200 OK, 201 Created (POST), 204 No Content (DELETE). 400 Bad Request, 401 Unauthorized (not authenticated), 403 Forbidden (not authorized), 404 Not Found, 409 Conflict`},
+{front:`Idempotency?`,back:`GET, PUT, DELETE are idempotent — same result if repeated. POST is NOT. PATCH is NOT guaranteed. Idempotency key: client-generated UUID to prevent duplicate POSTs`},
+{front:`Pagination pattern?`,back:`Offset: ?page=2&size=20 (slow on large datasets). Cursor: ?after=abc123 (stable, fast). Always return total count + next link`},
+{front:`API versioning?`,back:`URL: /api/v2/users (most common, clear). Header: Accept: application/vnd.api.v2+json (cleaner but harder to test). Query: ?version=2`},
+{front:`HATEOAS?`,back:`Hypermedia As The Engine Of Application State. Response includes links to related actions: {"self": "/orders/1", "cancel": "/orders/1/cancel"}. Level 3 of Richardson Maturity Model`}
+]}
+]},
+{id:`lesson-7`,title:`Microservices Patterns`,blocks:[
+{t:`cards`,items:[
+{front:`Circuit Breaker states?`,back:`CLOSED (normal) → OPEN (failing, reject calls) → HALF_OPEN (test with limited calls). Resilience4j: failureRateThreshold, waitDurationInOpenState`},
+{front:`Saga pattern?`,back:`Distributed transactions without 2PC. Choreography: events trigger next step. Orchestration: central coordinator. Each step has a compensating action for rollback`},
+{front:`API Gateway role?`,back:`Single entry point: routing, auth, rate limiting, SSL termination, response caching. Spring Cloud Gateway or Kong`},
+{front:`Service discovery?`,back:`Client-side: service queries registry (Eureka). Server-side: load balancer queries registry. Kubernetes has built-in DNS-based discovery`},
+{front:`Event sourcing?`,back:`Store events, not state. Current state = replay all events. Benefits: full audit trail, temporal queries, event-driven. Drawback: complexity, eventual consistency`},
+{front:`CQRS?`,back:`Command Query Responsibility Segregation. Write model (normalized) ≠ Read model (denormalized). Scale reads and writes independently. Often paired with event sourcing`}
+]}
+]},
+{id:`lesson-8`,title:`SQL Must-Know`,blocks:[
+{t:`cards`,items:[
+{front:`JOIN types?`,back:`INNER: matching rows only. LEFT: all left + matching right. RIGHT: all right + matching left. FULL OUTER: all rows from both. CROSS: cartesian product`},
+{front:`Index types?`,back:`B-Tree (default): range queries, sorting. Hash: equality only, O(1). Composite: leftmost prefix rule — (a,b,c) supports (a), (a,b), (a,b,c) but NOT (b) or (c) alone`},
+{front:`EXPLAIN keywords?`,back:`type: ALL (full scan) → index → range → ref → eq_ref → const. rows: estimated rows scanned. Extra: Using filesort (bad), Using index (good = covering index)`},
+{front:`N+1 query problem?`,back:`1 query for parent + N queries for children. Fix: JOIN FETCH (JPA), @EntityGraph, or batch fetch (@BatchSize). Spring Data: @Query with JOIN FETCH`},
+{front:`Transaction isolation levels?`,back:`READ_UNCOMMITTED: dirty reads. READ_COMMITTED: no dirty reads (Postgres default). REPEATABLE_READ: no phantom reads (MySQL default). SERIALIZABLE: full isolation, slowest`},
+{front:`Window functions?`,back:`ROW_NUMBER(), RANK(), DENSE_RANK(), LAG(), LEAD(), SUM() OVER(). Partitions: PARTITION BY dept ORDER BY salary. No GROUP BY needed!`}
+]}
+]},
+{id:`lesson-9`,title:`System Design Numbers`,blocks:[
+{t:`cards`,items:[
+{front:`Latency numbers?`,back:`L1 cache: 0.5ns. RAM: 100ns. SSD read: 150μs. HDD seek: 10ms. Network roundtrip same DC: 0.5ms. Cross-continent: 150ms`},
+{front:`Throughput estimates?`,back:`Single server: 10K-50K RPS. Redis: 100K+ RPS. Kafka: 1M+ msgs/sec per broker. MySQL: 1K-10K QPS`},
+{front:`CAP theorem?`,back:`Pick 2 of 3: Consistency, Availability, Partition tolerance. P is unavoidable in distributed systems → choose CP (banks) or AP (social media). PACELC extends: if no Partition, choose Latency vs Consistency`},
+{front:`Load balancing algorithms?`,back:`Round Robin, Weighted RR, Least Connections, IP Hash (sticky sessions), Consistent Hashing (caching). L4 (transport) vs L7 (application) load balancers`},
+{front:`Caching strategies?`,back:`Cache-aside: app checks cache → miss → DB → write to cache. Write-through: write cache + DB together. Write-behind: write cache, async DB. TTL-based eviction`},
+{front:`Database scaling?`,back:`Vertical: bigger machine (limit exists). Horizontal: sharding (by user_id, geography). Read replicas: writes to master, reads from replicas. Eventual consistency tradeoff`}
+]}
+]},
+{id:`lesson-10`,title:`Docker & Kubernetes`,blocks:[
+{t:`cards`,items:[
+{front:`Docker layer caching?`,back:`Each instruction = layer. Order matters: COPY requirements.txt first → RUN pip install → COPY . (code changes don't bust dependency cache)`},
+{front:`Pod vs Container?`,back:`Pod = smallest K8s unit. Contains 1+ containers sharing network namespace (localhost) and volumes. Sidecar pattern: main + log collector in same pod`},
+{front:`Deployment vs StatefulSet?`,back:`Deployment: stateless apps, random pod names, interchangeable. StatefulSet: stable network IDs (web-0, web-1), ordered start/stop, persistent volumes. Use for databases`},
+{front:`K8s Service types?`,back:`ClusterIP: internal only (default). NodePort: external on each node's port. LoadBalancer: cloud provider LB. Ingress: HTTP routing, TLS termination, path-based routing`},
+{front:`Liveness vs Readiness probes?`,back:`Liveness: is container alive? Fail → restart. Readiness: can it serve traffic? Fail → remove from service. Startup: for slow-starting apps, delays other probes`},
+{front:`ConfigMap vs Secret?`,back:`ConfigMap: non-sensitive config (env vars, files). Secret: sensitive data (base64 encoded, not encrypted by default!). Both mounted as env vars or volumes`}
+]}
+]},
+{id:`lesson-11`,title:`Security Essentials`,blocks:[
+{t:`cards`,items:[
+{front:`JWT structure?`,back:`Header.Payload.Signature (Base64). Header: alg+typ. Payload: claims (sub, exp, iat, custom). Signature: HMAC or RSA. Stateless — server doesn't store sessions`},
+{front:`OAuth2 flows?`,back:`Authorization Code: web apps (most secure, uses back-channel). PKCE: SPAs/mobile (code_verifier + code_challenge). Client Credentials: machine-to-machine. Never use Implicit Flow`},
+{front:`CORS purpose?`,back:`Browser blocks cross-origin requests by default. Server must send Access-Control-Allow-Origin. Preflight: OPTIONS request for non-simple methods. @CrossOrigin in Spring`},
+{front:`CSRF attack?`,back:`Attacker tricks authenticated user into submitting a form to your site. Prevention: CSRF token (Synchronizer Token Pattern) or SameSite cookie attribute. Stateless APIs with JWT are immune`},
+{front:`Password storage?`,back:`NEVER plaintext or MD5/SHA. Use BCrypt (default in Spring Security), SCrypt, or Argon2. Adaptive: increase work factor over time. Salt is built into BCrypt output`},
+{front:`RBAC vs ABAC?`,back:`RBAC: role-based (ADMIN, USER). Simple but coarse. ABAC: attribute-based (department=engineering AND level>=senior). Fine-grained, supports dynamic policies`}
+]}
+]},
+{id:`lesson-12`,title:`Design Patterns`,blocks:[
+{t:`cards`,items:[
+{front:`Singleton: thread-safe?`,back:`Double-checked locking (volatile + synchronized). Enum singleton (best): INSTANCE. Bill Pugh: static inner class loaded on first use`},
+{front:`Strategy pattern?`,back:`Define a family of algorithms, encapsulate each, make interchangeable. Example: sorting strategies, payment methods. Eliminate if-else chains. Use when behavior varies at runtime`},
+{front:`Observer pattern?`,back:`One-to-many dependency. Subject notifies observers of state changes. Java: PropertyChangeListener. Spring: ApplicationEventPublisher + @EventListener`},
+{front:`Factory vs Abstract Factory?`,back:`Factory Method: single product, subclass decides. Abstract Factory: family of related products. Example: UIFactory → WindowsButton + WindowsCheckbox vs MacButton + MacCheckbox`},
+{front:`Builder pattern when?`,back:`Many constructor parameters (4+), optional fields, immutable objects. Lombok @Builder. Avoids telescoping constructor anti-pattern. Fluent API: .name("x").age(25).build()`},
+{front:`Decorator pattern?`,back:`Add behavior dynamically without subclassing. Wraps original. Java I/O: BufferedReader(new FileReader(file)). Spring: HandlerInterceptor chain`},
+{front:`Circuit Breaker (resilience)?`,back:`Not just a design pattern — a resilience pattern. Closed→Open→Half-Open. Prevents cascading failures. Resilience4j in Spring. Similar to a real electrical circuit breaker`}
+]}
+]},
+{id:`lesson-13`,title:`Testing Quick Ref`,blocks:[
+{t:`cards`,items:[
+{front:`@MockBean vs @Mock?`,back:`@MockBean: Spring context, replaces bean in ApplicationContext. @Mock (Mockito): plain unit test, no Spring. @MockBean is slower — use @Mock when possible`},
+{front:`Test slice annotations?`,back:`@WebMvcTest: controllers only. @DataJpaTest: repositories + embedded DB. @WebFluxTest: reactive controllers. @JsonTest: JSON serialization. Each loads only relevant beans`},
+{front:`TestContainers?`,back:`Real Docker containers for integration tests. @Container + @Testcontainers. PostgreSQL, Redis, Kafka. Shared container: static field + @Container. Slower but realistic`},
+{front:`TDD cycle?`,back:`Red: write failing test. Green: minimal code to pass. Refactor: clean up. Keep cycles short (minutes). Outside-in: start from acceptance test, drill into unit tests`},
+{front:`Mockito verify?`,back:`verify(service).save(any()): was it called? verify(service, times(2)).save(any()): exactly 2 times. verify(service, never()).delete(any()): never called`},
+{front:`Test coverage myth?`,back:`100% coverage ≠ bug-free. Test behavior, not implementation. Focus on: edge cases, error paths, business logic. Mutation testing (PIT) tests your tests' quality`}
+]}
+]},
+{id:`lesson-14`,title:`Kafka & Messaging`,blocks:[
+{t:`cards`,items:[
+{front:`Topic vs Partition?`,back:`Topic: logical channel (orders). Partition: physical split for parallelism. Messages in partition are ordered. Key determines partition (hash). Consumer per partition for ordering`},
+{front:`Consumer group?`,back:`Multiple consumers in a group share partitions (each partition → one consumer). Different groups get all messages (pub-sub). Rebalancing on consumer add/remove`},
+{front:`At-least-once vs exactly-once?`,back:`At-least-once: ack after processing (may duplicate). At-most-once: ack before processing (may lose). Exactly-once: idempotent producer + transactional consumer (Kafka 0.11+)`},
+{front:`Kafka vs RabbitMQ?`,back:`Kafka: high throughput, log-based, replay possible, good for event streaming. RabbitMQ: traditional message broker, flexible routing, simpler, good for task queues`},
+{front:`Dead letter queue?`,back:`Messages that fail processing N times → DLQ for investigation. Spring Kafka: DefaultErrorHandler with DeadLetterPublishingRecoverer. Set max retries + backoff`}
+]}
+]},
+{id:`lesson-15`,title:`Behavioral STAR Formula`,blocks:[
+{t:`cards`,items:[
+{front:`STAR format?`,back:`Situation: context. Task: your responsibility. Action: what YOU did (not the team). Result: measurable outcome. Keep answers 2-3 minutes`},
+{front:`"Tell me about yourself"?`,back:`Present → Past → Future. Current role + key achievement → relevant experience → why this role interests you. 90 seconds max. Tailor to the job`},
+{front:`"Biggest weakness"?`,back:`Pick a real but non-critical weakness. Show self-awareness + active improvement. Example: "I used to over-engineer solutions. Now I timebox design and get feedback early"`},
+{front:`Conflict resolution?`,back:`Always show: listen first, understand their perspective, find common ground, focus on the problem not the person. Never badmouth previous colleagues or companies`},
+{front:`"Why should we hire you?"?`,back:`Match your top 3 strengths to their top 3 needs. Use specific examples. Show enthusiasm + cultural fit. End with what unique value you bring`},
+{front:`Questions to ask interviewer?`,back:`What does a typical day look like? What's the biggest challenge the team faces? How do you measure success in this role? What's the tech stack evolution plan?`}
+]}
+]}
+];
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+function fmt(n){
+  if(n>=1e9)return (n/1e9).toFixed(1)+' B';
+  if(n>=1e6)return (n/1e6).toFixed(1)+' M';
+  if(n>=1e3)return (n/1e3).toFixed(1)+' K';
+  return n<10?n.toFixed(1):String(Math.round(n));
+}
+function fmtBytes(n){var u=['B','KB','MB','GB','TB','PB'],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<10?n.toFixed(1):Math.round(n))+' '+u[i]}
+
+function renderBlock(b,host){
+  var n;
+  switch(b.t){
+  case 'p': host.appendChild(el('div','sec',b.h));break;
+  case 'plain': n=el('div','box');n.appendChild(el('div','label','In plain words'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'analogy': n=el('div','box plain');n.appendChild(el('div','label','Picture it'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'mistake': n=el('div','box mistake');n.appendChild(el('div','label','Common mistake'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'remember': n=el('div','box remember');n.appendChild(el('div','label','Remember this'));n.appendChild(el('p',null,b.h));host.appendChild(n);break;
+  case 'steps':
+    n=el('ol','steps');
+    b.items.forEach(function(s){var li=el('li',null,'<div><b>'+s[0]+'</b>'+s[1]+'</div>');n.appendChild(li)});
+    host.appendChild(n);break;
+  case 'two':
+    n=el('div','two');
+    [b.a,b.b].forEach(function(x){n.appendChild(el('div',null,'<div class="h">'+x.h+'</div><p>'+x.b+'</p>'))});
+    host.appendChild(n);break;
+  case 'cards':
+    n=el('div','cards');
+    b.items.forEach(function(c){
+      n.appendChild(el('div','card','<h3>'+c.h+'</h3>'+(c.pic?'<div class="pic">'+c.pic+'</div>':'')+'<p>'+c.b+'</p>'+(c.small?'<p class="small">'+c.small+'</p>':'')));
+    });
+    host.appendChild(n);break;
+  case 'code':
+    n=el('div','sec');
+    var cap=el('div','cap'+(b.bad?' bad':'')+(b.good?' good':''),b.cap||'');
+    if(b.use)cap.className+=' use';
+    var pre=document.createElement('pre');pre.textContent=b.code;if(b.use)pre.className='use';
+    n.appendChild(cap);n.appendChild(pre);host.appendChild(n);break;
+  case 'check':
+    n=el('div','check');
+    n.appendChild(el('div','label','Check yourself'));
+    n.appendChild(el('p','q',b.q));
+    var btn=el('button','reveal','Think, then show the answer');btn.type='button';
+    var ans=el('div','ans',b.a);ans.hidden=true;
+    btn.addEventListener('click',function(){ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'Think, then show the answer':'Hide the answer'});
+    n.appendChild(btn);n.appendChild(ans);host.appendChild(n);break;
+  case 'qbank': host.appendChild(buildQbank(b.items));break;
+  case 'diagram': host.appendChild(buildDiagram(b));break;
+  case 'links':
+    n=el('div','links');
+    b.items.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent=x[0];n.appendChild(a)});
+    host.appendChild(n);break;
+  case 'calc': host.appendChild(buildCalc());break;
+  case 'stages': host.appendChild(buildStages());break;
+  case 'drill': host.appendChild(buildDrill());break;
+  }
+}
+
+function buildCalc(){
+  var box=el('div','check');
+  box.appendChild(el('div','label','Try it'));
+  box.appendChild(el('p',null,'Change the numbers and watch what moves. Start with the example from above.'));
+  box.appendChild(el('div','fields',
+    '<div class="field"><label for="c-dau">Daily users (millions)</label><input id="c-dau" type="number" min="0" step="any" value="10"></div>'+
+    '<div class="field"><label for="c-act">Actions per user per day</label><input id="c-act" type="number" min="0" step="any" value="20"></div>'+
+    '<div class="field"><label for="c-rpw">Reads for every 1 write</label><input id="c-rpw" type="number" min="0" step="any" value="10"></div>'));
+  var out=el('div','out');out.setAttribute('aria-live','polite');box.appendChild(out);
+  var msg=el('div','box');box.appendChild(msg);
+  function num(id){var v=parseFloat(box.querySelector(id).value);return isFinite(v)&&v>=0?v:0}
+  function run(){
+    var dau=num('#c-dau')*1e6,act=num('#c-act'),rpw=num('#c-rpw');
+    var day=dau*act,avg=day/86400,pk=avg*3,w=pk/(rpw+1),r=pk-w;
+    var data=day/(rpw+1)*1000*365;
+    out.innerHTML=
+      '<div><span>Requests per day</span><b>'+fmt(day)+'</b></div>'+
+      '<div><span>Average per second</span><b>'+fmt(avg)+'</b></div>'+
+      '<div><span>Busy-hour per second (x3)</span><b>'+fmt(pk)+'</b></div>'+
+      '<div><span>Reads per second at peak</span><b>'+fmt(r)+'</b></div>'+
+      '<div><span>Writes per second at peak</span><b>'+fmt(w)+'</b></div>'+
+      '<div><span>New data per year (1 KB per write)</span><b>'+fmtBytes(data)+'</b></div>';
+    var m;
+    if(r<1000&&w<500)m='<b>What this means:</b> one well-tuned database can handle this. Keep it simple.';
+    else if(r<10000)m='<b>What this means:</b> reads are the pressure. Add a cache and maybe read replicas.';
+    else m='<b>What this means:</b> reads are very high. You need a cache layer, and likely a CDN for static files.';
+    if(w>=5000)m+=' Writes are high too, so think about a queue and splitting the data.';
+    msg.innerHTML='<p>'+m+'</p>';
+  }
+  box.addEventListener('input',run);run();
+  return box;
+}
+
+function buildStages(){
+  var wrap=el('div','sec'),sel=2;
+  var row=el('div','row');wrap.appendChild(row);
+  var panel=el('div','check');panel.setAttribute('aria-live','polite');wrap.appendChild(panel);
+  function draw(){
+    Array.prototype.forEach.call(row.children,function(b,i){b.setAttribute('aria-pressed',i===sel?'true':'false')});
+    var s=STAGES[sel];
+    panel.innerHTML='<div><div class="label">What hurts</div><p>'+s.hurt+'</p></div>'+
+      '<div><div class="label">The fix</div><p>'+s.fix+'</p></div>'+
+      '<div><div class="label">What the fix costs</div><p>'+s.cost+'</p></div>';
+  }
+  STAGES.forEach(function(s,i){
+    var b=el('button','stage',s.l);b.type='button';
+    b.addEventListener('click',function(){sel=i;draw()});row.appendChild(b);
+  });
+  draw();return wrap;
+}
+
+function buildDiagram(b){
+  var spec=b.d,NS='http://www.w3.org/2000/svg';
+  function s(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+  var W=spec.w||420,byId={};
+  spec.nodes.forEach(function(n){
+    var hdr=n.k==='state'?34:(n.k==='note'?0:(n.s?38:28));
+    var ml=n.m?n.m.length:0;
+    if(n.k==='state')n.h=34;
+    else if(n.k==='note')n.h=ml*14+14;
+    else n.h=hdr+(ml?10+14*ml:0);
+    n.hdr=hdr;byId[n.id]=n;
+  });
+  var H=0;spec.nodes.forEach(function(n){H=Math.max(H,n.y+n.h)});H+=14;
+  var svg=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':spec.alt||''});
+  var defs=s('defs',{});
+  function marker(id,w,h,rx,ry,child){
+    var m=s('marker',{id:id,viewBox:'0 0 '+w+' '+h,refX:rx,refY:ry,markerWidth:w,markerHeight:h,markerUnits:'userSpaceOnUse',orient:'auto'});
+    m.appendChild(child);defs.appendChild(m);
+  }
+  var uid='m'+Math.floor(Math.random()*1e6);
+  marker(uid+'t',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-tri'}));
+  marker(uid+'o',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11','class':'mk-open'}));
+  marker(uid+'f',12,12,11,6,s('path',{d:'M1,1 L11,6 L1,11 z','class':'mk-fill'}));
+  marker(uid+'d',14,12,0,6,s('path',{d:'M1,6 L7,1 L13,6 L7,11 z','class':'mk-tri'}));
+  svg.appendChild(defs);
+  function clip(n,tx,ty){
+    var cx=n.x+n.w/2,cy=n.y+n.h/2,dx=tx-cx,dy=ty-cy;
+    if(dx===0&&dy===0)return [cx,cy];
+    var t=Math.min(dx!==0?(n.w/2)/Math.abs(dx):1e9,dy!==0?(n.h/2)/Math.abs(dy):1e9);
+    return [cx+dx*t,cy+dy*t];
+  }
+  spec.edges.forEach(function(e){
+    var A=byId[e.a],B=byId[e.b];
+    var ax=A.x+A.w/2,ay=A.y+A.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
+    var dx=bx-ax,dy=by-ay,len=Math.sqrt(dx*dx+dy*dy)||1,o=e.o||0;
+    var nx=-dy/len*o,ny=dx/len*o;
+    var p1=clip(A,bx+nx,by+ny),p2=clip(B,ax+nx,ay+ny);
+    p1=[p1[0]+nx,p1[1]+ny];p2=[p2[0]+nx,p2[1]+ny];
+    var k=e.k||'arrow',dash=(k==='implements'||k==='uses');
+    var line=s('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],'class':'dg-e'+(dash?' dash':'')});
+    if(k==='extends'||k==='implements')line.setAttribute('marker-end','url(#'+uid+'t)');
+    else if(k==='uses')line.setAttribute('marker-end','url(#'+uid+'o)');
+    else if(k==='has'){line.setAttribute('marker-start','url(#'+uid+'d)');line.setAttribute('marker-end','url(#'+uid+'o)')}
+    else line.setAttribute('marker-end','url(#'+uid+'f)');
+    svg.appendChild(line);
+    if(e.l){
+      var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,lw=e.l.length*5.6+10;
+      svg.appendChild(s('rect',{x:mx-lw/2,y:my-8,width:lw,height:15,rx:3,'class':'dg-lb'}));
+      svg.appendChild(s('text',{x:mx,y:my+3.5,'class':'dg-l'},e.l));
+    }
+  });
+  spec.nodes.forEach(function(n){
+    var cls=n.k==='iface'?'dg-if':(n.k==='state'?'dg-st':(n.k==='note'?'dg-note':'dg-box'));
+    svg.appendChild(s('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:n.k==='state'?17:6,'class':cls}));
+    if(n.k==='note'){
+      (n.m||[]).forEach(function(l,i){svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+16+i*14,'class':'dg-n'},l))});
+      return;
+    }
+    if(n.s)svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+15,'class':'dg-s'},'«'+n.s+'»'));
+    svg.appendChild(s('text',{x:n.x+n.w/2,y:n.y+(n.k==='state'?22:(n.s?31:19)),'class':'dg-t'},n.t));
+    if(n.m&&n.m.length){
+      svg.appendChild(s('line',{x1:n.x,y1:n.y+n.hdr,x2:n.x+n.w,y2:n.y+n.hdr,'class':'dg-sep'}));
+      n.m.forEach(function(l,i){svg.appendChild(s('text',{x:n.x+8,y:n.y+n.hdr+6+(i+1)*14-3,'class':'dg-m'},l))});
+    }
+  });
+  var wrap=el('div','diagram');
+  wrap.appendChild(svg);
+  if(b.cap)wrap.appendChild(el('p','dcap',b.cap));
+  return wrap;
+}
+
+function buildQbank(items){
+  var wrap=el('div');
+  items.forEach(function(q){
+    var d=document.createElement('details');d.className='q';
+    var s=document.createElement('summary');
+    s.innerHTML='<span class="qleft"><span>'+q.n+'</span><span class="pill">'+q.tag+'</span></span>';
+    d.appendChild(s);
+    var b=el('div','qbody');
+    b.appendChild(el('p','where','<b>Seen in:</b> '+q.where));
+    b.appendChild(el('div','qsec','<div class="label">The question</div><p>'+q.ask+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">What matters most</div><p>'+q.quality+'</p>'));
+    var st=el('div','qsec','<div class="label">Walk through it</div>');
+    var ol=el('ol','steps');
+    q.steps.forEach(function(x){ol.appendChild(el('li',null,'<div><b>'+x[0]+'</b>'+x[1]+'</div>'))});
+    st.appendChild(ol);b.appendChild(st);
+    if(q.code){
+      var c=el('div','qsec');
+      c.appendChild(el('div','cap',q.code.cap));
+      var pre=document.createElement('pre');pre.textContent=q.code.code;c.appendChild(pre);
+      if(q.code.use){
+        c.appendChild(el('div','cap use','How it is used'));
+        var p2=document.createElement('pre');p2.className='use';p2.textContent=q.code.use;c.appendChild(p2);
+      }
+      b.appendChild(c);
+    }
+    b.appendChild(el('div','qsec','<div class="label">Trade-offs to say out loud</div><p>'+q.trade+'</p>'));
+    b.appendChild(el('div','qsec','<div class="label">Follow-ups to expect</div><p>'+q.follow+'</p>'));
+    d.appendChild(b);wrap.appendChild(d);
+  });
+  return wrap;
+}
+
+var P={lld:['Design a parking lot','Design an elevator system','Design Splitwise (shared expenses)','Design a library system','Design a vending machine','Design an LRU cache','Design a chess game','Design an ATM','Design a movie ticket booking system','Design a logging framework'],
+ hld:['Design a URL shortener','Design a news feed','Design a chat application','Design a video streaming service','Design a ride-hailing app','Design a notification system','Design a web crawler','Design search autocomplete','Design a payment system','Design a ticket booking system']};
+var timerState={remaining:1200,running:false,endAt:0,id:null};
+function buildDrill(){
+  var box=el('div','check'),kind='lld',cur='';
+  box.appendChild(el('div','label','Today\'s drill'));
+  var pill=el('span','pill','LLD');var pw=el('div');pw.appendChild(pill);box.appendChild(pw);
+  var prompt=el('p',null,'');prompt.style.cssText='font:600 1.2rem/1.4 var(--font-display)';box.appendChild(prompt);
+  var r1=el('div','row');
+  var bl=el('button','reveal','New LLD prompt'),bh=el('button','reveal','New HLD prompt');bl.type=bh.type='button';
+  r1.appendChild(bl);r1.appendChild(bh);box.appendChild(r1);
+  var time=el('div','timer','20:00');box.appendChild(time);
+  var phase=el('p',null,'Ready when you are.');box.appendChild(phase);
+  var r2=el('div','row');
+  var st=el('button','btn','Start'),rs=el('button','btn ghost','Reset');st.type=rs.type='button';
+  r2.appendChild(st);r2.appendChild(rs);box.appendChild(r2);
+  function pick(k){kind=k;var l=P[k],p=cur;while(p===cur)p=l[Math.floor(Math.random()*l.length)];cur=p;prompt.textContent=p;pill.textContent=k.toUpperCase()}
+  function render(){
+    var rem=timerState.remaining,m=Math.floor(rem/60),s=rem%60;
+    time.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    var el_=1200-rem,txt;
+    if(rem<=0)txt='Time. Now write one line: what did I skip or hand-wave?';
+    else if(!timerState.running&&el_===0)txt='Ready when you are. Talk out loud.';
+    else if(el_<300)txt='Clarify: ask questions, pick three must-haves and one key quality.';
+    else if(el_<900)txt=kind==='lld'?'Model: nouns, verbs, who owns what, what will change.':'Model: numbers, the two actions, smallest design, what breaks first.';
+    else txt='Stress and trade: two users at once, a new requirement, then the template sentence.';
+    phase.textContent=txt;
+    st.textContent=timerState.running?'Pause':(rem<=0||rem===1200?'Start':'Resume');
+  }
+  function tick(){
+    timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-Date.now())/1000));
+    if(timerState.remaining<=0){timerState.running=false;clearInterval(timerState.id);timerState.id=null}
+    render();
+  }
+  st.addEventListener('click',function(){
+    if(timerState.running){timerState.running=false;clearInterval(timerState.id);timerState.id=null;render();return}
+    if(timerState.remaining<=0)timerState.remaining=1200;
+    timerState.running=true;timerState.endAt=Date.now()+timerState.remaining*1000;
+    timerState.id=setInterval(tick,500);render();
+  });
+  rs.addEventListener('click',function(){timerState.running=false;clearInterval(timerState.id);timerState.id=null;timerState.remaining=1200;render()});
+  bl.addEventListener('click',function(){pick('lld');render()});
+  bh.addEventListener('click',function(){pick('hld');render()});
+  pick('lld');render();
+  return box;
+}
+
+/* ================= PAGE ================= */
+var cur=0;
+function idx(){
+  var h=(location.hash||'').replace('#','');
+  for(var i=0;i<L.length;i++)if(L[i].id===h)return i;
+  return 0;
+}
+function drawList(){
+  var host=$('#list');host.innerHTML='';
+  var last='';
+  L.forEach(function(l,i){
+    if(l.trackName!==last){last=l.trackName;host.appendChild(el('h3',null,l.trackName))}
+    var a=document.createElement('a');a.href='#'+l.id;
+    if(i===cur)a.setAttribute('aria-current','page');
+    a.innerHTML='<span class="n">'+(i+1)+'</span><span>'+l.title+'</span><span class="'+(done[l.id]?'tick':'min')+'">'+(done[l.id]?'&#10003; done':l.min+' min')+'</span>';
+    a.addEventListener('click',function(){closeList()});
+    host.appendChild(a);
+  });
+}
+function closeList(){$('#list').classList.remove('open');$('#menu-btn').setAttribute('aria-expanded','false')}
+$('#menu-btn').addEventListener('click',function(){
+  var o=$('#list').classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');
+});
+function meter(){
+  var n=0;L.forEach(function(l){if(done[l.id])n++});
+  $('#meter').style.width=Math.round(n/L.length*100)+'%';
+}
+function draw(){
+  cur=idx();
+  var l=L[cur];
+  document.body.setAttribute('data-track',l.track);
+  $('#where').textContent='Lesson '+(cur+1)+' of '+L.length+' · '+l.trackName;
+  var host=$('#lesson');host.innerHTML='';
+  var head=el('div');
+  head.appendChild(el('div','kicker',l.trackName+' · about '+l.min+' minutes'));
+  head.appendChild(el('h1',null,l.title));
+  head.appendChild(el('p','promise',l.promise));
+  host.appendChild(head);
+  l.blocks.forEach(function(b){renderBlock(b,host)});
+  var dr=el('label','done-row');
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[l.id];
+  cb.addEventListener('change',function(){if(cb.checked)done[l.id]=1;else delete done[l.id];save();meter();drawList()});
+  dr.appendChild(cb);dr.appendChild(el('span',null,'I finished this lesson'));
+  host.appendChild(dr);
+  var nav=el('div','nav');
+  var pv=el('button','btn ghost','Previous');pv.type='button';pv.disabled=cur===0;
+  var nx=el('button','btn',cur===L.length-1?'Back to lesson 1':'Next lesson');nx.type='button';
+  pv.addEventListener('click',function(){if(cur>0)location.hash=L[cur-1].id});
+  nx.addEventListener('click',function(){location.hash=L[cur===L.length-1?0:cur+1].id});
+  nav.appendChild(pv);nav.appendChild(nx);host.appendChild(nav);
+  meter();drawList();
+}
+window.addEventListener('hashchange',function(){draw();window.scrollTo(0,0)});
+draw();
+})();
+</script>
