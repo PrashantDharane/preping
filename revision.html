@@ -211,154 +211,154 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
 var L=[
 {id:`lesson-1`,title:`Java Memory Model`,blocks:[
 {t:`cards`,items:[
-{front:`Where do objects live?`,back:`Heap — shared across threads, managed by GC`},
-{front:`Where do local variables live?`,back:`Stack — per-thread, auto-cleaned on method exit`},
-{front:`What is Metaspace?`,back:`Stores class metadata (replaced PermGen in Java 8). Grows by default, lives in native memory`},
-{front:`String Pool location?`,back:`Heap (moved from PermGen in Java 7). Interned strings are deduplicated here`},
-{front:`Stack vs Heap speed?`,back:`Stack is faster — LIFO allocation/deallocation. Heap needs GC`}
+{h:`Where do objects live?`,b:`Heap — shared across threads, managed by GC`},
+{h:`Where do local variables live?`,b:`Stack — per-thread, auto-cleaned on method exit`},
+{h:`What is Metaspace?`,b:`Stores class metadata (replaced PermGen in Java 8). Grows by default, lives in native memory`},
+{h:`String Pool location?`,b:`Heap (moved from PermGen in Java 7). Interned strings are deduplicated here`},
+{h:`Stack vs Heap speed?`,b:`Stack is faster — LIFO allocation/deallocation. Heap needs GC`}
 ]}
 ]},
 {id:`lesson-2`,title:`Collections Cheat Sheet`,blocks:[
 {t:`cards`,items:[
-{front:`ArrayList vs LinkedList?`,back:`ArrayList: O(1) random access, slow insert/delete mid-list. LinkedList: O(1) insert/delete at known position, O(n) access`},
-{front:`HashMap capacity formula?`,back:`Default: 16 buckets, load factor 0.75. Resizes at 12 entries (16 × 0.75). Always power of 2`},
-{front:`When HashMap becomes a tree?`,back:`Bucket converts LinkedList → Red-Black tree at 8 nodes (TREEIFY_THRESHOLD), back to list at 6`},
-{front:`ConcurrentHashMap vs Hashtable?`,back:`CHM: segment-level locking (Java 7) → CAS + synchronized on bin (Java 8). Hashtable: single lock on entire map`},
-{front:`TreeMap order?`,back:`Sorted by natural order or Comparator. Red-Black tree underneath. O(log n) for get/put`},
-{front:`LinkedHashMap use case?`,back:`Maintains insertion order (or access order). Perfect for LRU cache implementation`},
-{front:`Set uniqueness?`,back:`HashSet uses HashMap internally (value = dummy object). TreeSet uses TreeMap. LinkedHashSet keeps insertion order`}
+{h:`ArrayList vs LinkedList?`,b:`ArrayList: O(1) random access, slow insert/delete mid-list. LinkedList: O(1) insert/delete at known position, O(n) access`},
+{h:`HashMap capacity formula?`,b:`Default: 16 buckets, load factor 0.75. Resizes at 12 entries (16 × 0.75). Always power of 2`},
+{h:`When HashMap becomes a tree?`,b:`Bucket converts LinkedList → Red-Black tree at 8 nodes (TREEIFY_THRESHOLD), back to list at 6`},
+{h:`ConcurrentHashMap vs Hashtable?`,b:`CHM: segment-level locking (Java 7) → CAS + synchronized on bin (Java 8). Hashtable: single lock on entire map`},
+{h:`TreeMap order?`,b:`Sorted by natural order or Comparator. Red-Black tree underneath. O(log n) for get/put`},
+{h:`LinkedHashMap use case?`,b:`Maintains insertion order (or access order). Perfect for LRU cache implementation`},
+{h:`Set uniqueness?`,b:`HashSet uses HashMap internally (value = dummy object). TreeSet uses TreeMap. LinkedHashSet keeps insertion order`}
 ]}
 ]},
 {id:`lesson-3`,title:`Concurrency Essentials`,blocks:[
 {t:`cards`,items:[
-{front:`volatile keyword?`,back:`Guarantees visibility across threads. No caching in CPU registers. Does NOT guarantee atomicity`},
-{front:`synchronized vs ReentrantLock?`,back:`synchronized: implicit, auto-release. ReentrantLock: tryLock(), timed waits, fairness, interruptible. Prefer synchronized unless you need these features`},
-{front:`CompletableFuture vs Future?`,back:`Future: blocking get(). CompletableFuture: thenApply, thenCompose, allOf, exceptionally — non-blocking chaining`},
-{front:`ThreadLocal purpose?`,back:`Per-thread variable copy. Use: request context, DB connections, SimpleDateFormat. Beware: memory leaks with thread pools — always call remove()`},
-{front:`What causes deadlock?`,back:`4 conditions: Mutual exclusion, Hold-and-wait, No preemption, Circular wait. Break any one to prevent deadlock`},
-{front:`Atomic classes trick?`,back:`AtomicInteger, AtomicReference use CAS (Compare-And-Swap) — CPU instruction, no locks. Lock-free thread safety`},
-{front:`Virtual threads (Java 21)?`,back:`Lightweight, managed by JVM (not OS). Platform thread = 1 OS thread. Virtual thread = many per platform thread. Ideal for I/O-bound tasks`}
+{h:`volatile keyword?`,b:`Guarantees visibility across threads. No caching in CPU registers. Does NOT guarantee atomicity`},
+{h:`synchronized vs ReentrantLock?`,b:`synchronized: implicit, auto-release. ReentrantLock: tryLock(), timed waits, fairness, interruptible. Prefer synchronized unless you need these features`},
+{h:`CompletableFuture vs Future?`,b:`Future: blocking get(). CompletableFuture: thenApply, thenCompose, allOf, exceptionally — non-blocking chaining`},
+{h:`ThreadLocal purpose?`,b:`Per-thread variable copy. Use: request context, DB connections, SimpleDateFormat. Beware: memory leaks with thread pools — always call remove()`},
+{h:`What causes deadlock?`,b:`4 conditions: Mutual exclusion, Hold-and-wait, No preemption, Circular wait. Break any one to prevent deadlock`},
+{h:`Atomic classes trick?`,b:`AtomicInteger, AtomicReference use CAS (Compare-And-Swap) — CPU instruction, no locks. Lock-free thread safety`},
+{h:`Virtual threads (Java 21)?`,b:`Lightweight, managed by JVM (not OS). Platform thread = 1 OS thread. Virtual thread = many per platform thread. Ideal for I/O-bound tasks`}
 ]}
 ]},
 {id:`lesson-4`,title:`JVM & GC Quick Hits`,blocks:[
 {t:`cards`,items:[
-{front:`GC generations?`,back:`Young Gen (Eden + S0 + S1) → Old Gen → Metaspace. Most objects die young (weak generational hypothesis)`},
-{front:`G1 vs ZGC?`,back:`G1: region-based, default since Java 9, pause < 200ms. ZGC: colored pointers, < 1ms pause, great for large heaps (Java 15+)`},
-{front:`Stop-the-world?`,back:`All app threads pause during GC. G1 minimizes it. ZGC/Shenandoah do concurrent collection`},
-{front:`-Xms vs -Xmx?`,back:`-Xms: initial heap. -Xmx: maximum heap. Set them equal in production to avoid resize overhead`},
-{front:`Class loading order?`,back:`Bootstrap (rt.jar) → Extension/Platform → Application → Custom. Parent-first delegation model`},
-{front:`JIT compilation?`,back:`C1 (client): fast compile, less optimization. C2 (server): slower compile, aggressive optimization. Tiered: C1 first, then C2 for hot methods`}
+{h:`GC generations?`,b:`Young Gen (Eden + S0 + S1) → Old Gen → Metaspace. Most objects die young (weak generational hypothesis)`},
+{h:`G1 vs ZGC?`,b:`G1: region-based, default since Java 9, pause < 200ms. ZGC: colored pointers, < 1ms pause, great for large heaps (Java 15+)`},
+{h:`Stop-the-world?`,b:`All app threads pause during GC. G1 minimizes it. ZGC/Shenandoah do concurrent collection`},
+{h:`-Xms vs -Xmx?`,b:`-Xms: initial heap. -Xmx: maximum heap. Set them equal in production to avoid resize overhead`},
+{h:`Class loading order?`,b:`Bootstrap (rt.jar) → Extension/Platform → Application → Custom. Parent-first delegation model`},
+{h:`JIT compilation?`,b:`C1 (client): fast compile, less optimization. C2 (server): slower compile, aggressive optimization. Tiered: C1 first, then C2 for hot methods`}
 ]}
 ]},
 {id:`lesson-5`,title:`Spring Boot Core`,blocks:[
 {t:`cards`,items:[
-{front:`@Component vs @Bean?`,back:`@Component: class-level, auto-detected via classpath scanning. @Bean: method-level in @Configuration, manual wiring, good for 3rd-party classes`},
-{front:`Singleton vs Prototype scope?`,back:`Singleton (default): one instance per container. Prototype: new instance each time. Injecting prototype into singleton? Use ObjectFactory or @Lookup`},
-{front:`@Transactional propagation default?`,back:`REQUIRED — joins existing transaction or creates new one. REQUIRES_NEW: always new. NESTED: savepoint within existing`},
-{front:`Spring Boot auto-config order?`,back:`@Conditional checks → META-INF/spring.factories → @EnableAutoConfiguration → property overrides → user @Configuration wins`},
-{front:`@Autowired by type fails?`,back:`Multiple beans of same type → use @Qualifier("name") or @Primary on preferred bean`},
-{front:`Profiles trick?`,back:`@Profile("dev") activates only in that env. spring.profiles.active=dev,metrics — multiple allowed. @Profile("!prod") = everywhere except prod`},
-{front:`ApplicationContext vs BeanFactory?`,back:`BeanFactory: lazy init, basic DI. ApplicationContext: extends BeanFactory + events, i18n, AOP, eager init. Always use ApplicationContext`}
+{h:`@Component vs @Bean?`,b:`@Component: class-level, auto-detected via classpath scanning. @Bean: method-level in @Configuration, manual wiring, good for 3rd-party classes`},
+{h:`Singleton vs Prototype scope?`,b:`Singleton (default): one instance per container. Prototype: new instance each time. Injecting prototype into singleton? Use ObjectFactory or @Lookup`},
+{h:`@Transactional propagation default?`,b:`REQUIRED — joins existing transaction or creates new one. REQUIRES_NEW: always new. NESTED: savepoint within existing`},
+{h:`Spring Boot auto-config order?`,b:`@Conditional checks → META-INF/spring.factories → @EnableAutoConfiguration → property overrides → user @Configuration wins`},
+{h:`@Autowired by type fails?`,b:`Multiple beans of same type → use @Qualifier("name") or @Primary on preferred bean`},
+{h:`Profiles trick?`,b:`@Profile("dev") activates only in that env. spring.profiles.active=dev,metrics — multiple allowed. @Profile("!prod") = everywhere except prod`},
+{h:`ApplicationContext vs BeanFactory?`,b:`BeanFactory: lazy init, basic DI. ApplicationContext: extends BeanFactory + events, i18n, AOP, eager init. Always use ApplicationContext`}
 ]}
 ]},
 {id:`lesson-6`,title:`REST API Design`,blocks:[
 {t:`cards`,items:[
-{front:`PUT vs PATCH?`,back:`PUT: full replacement (idempotent). PATCH: partial update. PUT /users/1 replaces entire user. PATCH /users/1 updates only sent fields`},
-{front:`HTTP status codes?`,back:`200 OK, 201 Created (POST), 204 No Content (DELETE). 400 Bad Request, 401 Unauthorized (not authenticated), 403 Forbidden (not authorized), 404 Not Found, 409 Conflict`},
-{front:`Idempotency?`,back:`GET, PUT, DELETE are idempotent — same result if repeated. POST is NOT. PATCH is NOT guaranteed. Idempotency key: client-generated UUID to prevent duplicate POSTs`},
-{front:`Pagination pattern?`,back:`Offset: ?page=2&size=20 (slow on large datasets). Cursor: ?after=abc123 (stable, fast). Always return total count + next link`},
-{front:`API versioning?`,back:`URL: /api/v2/users (most common, clear). Header: Accept: application/vnd.api.v2+json (cleaner but harder to test). Query: ?version=2`},
-{front:`HATEOAS?`,back:`Hypermedia As The Engine Of Application State. Response includes links to related actions: {"self": "/orders/1", "cancel": "/orders/1/cancel"}. Level 3 of Richardson Maturity Model`}
+{h:`PUT vs PATCH?`,b:`PUT: full replacement (idempotent). PATCH: partial update. PUT /users/1 replaces entire user. PATCH /users/1 updates only sent fields`},
+{h:`HTTP status codes?`,b:`200 OK, 201 Created (POST), 204 No Content (DELETE). 400 Bad Request, 401 Unauthorized (not authenticated), 403 Forbidden (not authorized), 404 Not Found, 409 Conflict`},
+{h:`Idempotency?`,b:`GET, PUT, DELETE are idempotent — same result if repeated. POST is NOT. PATCH is NOT guaranteed. Idempotency key: client-generated UUID to prevent duplicate POSTs`},
+{h:`Pagination pattern?`,b:`Offset: ?page=2&size=20 (slow on large datasets). Cursor: ?after=abc123 (stable, fast). Always return total count + next link`},
+{h:`API versioning?`,b:`URL: /api/v2/users (most common, clear). Header: Accept: application/vnd.api.v2+json (cleaner but harder to test). Query: ?version=2`},
+{h:`HATEOAS?`,b:`Hypermedia As The Engine Of Application State. Response includes links to related actions: {"self": "/orders/1", "cancel": "/orders/1/cancel"}. Level 3 of Richardson Maturity Model`}
 ]}
 ]},
 {id:`lesson-7`,title:`Microservices Patterns`,blocks:[
 {t:`cards`,items:[
-{front:`Circuit Breaker states?`,back:`CLOSED (normal) → OPEN (failing, reject calls) → HALF_OPEN (test with limited calls). Resilience4j: failureRateThreshold, waitDurationInOpenState`},
-{front:`Saga pattern?`,back:`Distributed transactions without 2PC. Choreography: events trigger next step. Orchestration: central coordinator. Each step has a compensating action for rollback`},
-{front:`API Gateway role?`,back:`Single entry point: routing, auth, rate limiting, SSL termination, response caching. Spring Cloud Gateway or Kong`},
-{front:`Service discovery?`,back:`Client-side: service queries registry (Eureka). Server-side: load balancer queries registry. Kubernetes has built-in DNS-based discovery`},
-{front:`Event sourcing?`,back:`Store events, not state. Current state = replay all events. Benefits: full audit trail, temporal queries, event-driven. Drawback: complexity, eventual consistency`},
-{front:`CQRS?`,back:`Command Query Responsibility Segregation. Write model (normalized) ≠ Read model (denormalized). Scale reads and writes independently. Often paired with event sourcing`}
+{h:`Circuit Breaker states?`,b:`CLOSED (normal) → OPEN (failing, reject calls) → HALF_OPEN (test with limited calls). Resilience4j: failureRateThreshold, waitDurationInOpenState`},
+{h:`Saga pattern?`,b:`Distributed transactions without 2PC. Choreography: events trigger next step. Orchestration: central coordinator. Each step has a compensating action for rollback`},
+{h:`API Gateway role?`,b:`Single entry point: routing, auth, rate limiting, SSL termination, response caching. Spring Cloud Gateway or Kong`},
+{h:`Service discovery?`,b:`Client-side: service queries registry (Eureka). Server-side: load balancer queries registry. Kubernetes has built-in DNS-based discovery`},
+{h:`Event sourcing?`,b:`Store events, not state. Current state = replay all events. Benefits: full audit trail, temporal queries, event-driven. Drawback: complexity, eventual consistency`},
+{h:`CQRS?`,b:`Command Query Responsibility Segregation. Write model (normalized) ≠ Read model (denormalized). Scale reads and writes independently. Often paired with event sourcing`}
 ]}
 ]},
 {id:`lesson-8`,title:`SQL Must-Know`,blocks:[
 {t:`cards`,items:[
-{front:`JOIN types?`,back:`INNER: matching rows only. LEFT: all left + matching right. RIGHT: all right + matching left. FULL OUTER: all rows from both. CROSS: cartesian product`},
-{front:`Index types?`,back:`B-Tree (default): range queries, sorting. Hash: equality only, O(1). Composite: leftmost prefix rule — (a,b,c) supports (a), (a,b), (a,b,c) but NOT (b) or (c) alone`},
-{front:`EXPLAIN keywords?`,back:`type: ALL (full scan) → index → range → ref → eq_ref → const. rows: estimated rows scanned. Extra: Using filesort (bad), Using index (good = covering index)`},
-{front:`N+1 query problem?`,back:`1 query for parent + N queries for children. Fix: JOIN FETCH (JPA), @EntityGraph, or batch fetch (@BatchSize). Spring Data: @Query with JOIN FETCH`},
-{front:`Transaction isolation levels?`,back:`READ_UNCOMMITTED: dirty reads. READ_COMMITTED: no dirty reads (Postgres default). REPEATABLE_READ: no phantom reads (MySQL default). SERIALIZABLE: full isolation, slowest`},
-{front:`Window functions?`,back:`ROW_NUMBER(), RANK(), DENSE_RANK(), LAG(), LEAD(), SUM() OVER(). Partitions: PARTITION BY dept ORDER BY salary. No GROUP BY needed!`}
+{h:`JOIN types?`,b:`INNER: matching rows only. LEFT: all left + matching right. RIGHT: all right + matching left. FULL OUTER: all rows from both. CROSS: cartesian product`},
+{h:`Index types?`,b:`B-Tree (default): range queries, sorting. Hash: equality only, O(1). Composite: leftmost prefix rule — (a,b,c) supports (a), (a,b), (a,b,c) but NOT (b) or (c) alone`},
+{h:`EXPLAIN keywords?`,b:`type: ALL (full scan) → index → range → ref → eq_ref → const. rows: estimated rows scanned. Extra: Using filesort (bad), Using index (good = covering index)`},
+{h:`N+1 query problem?`,b:`1 query for parent + N queries for children. Fix: JOIN FETCH (JPA), @EntityGraph, or batch fetch (@BatchSize). Spring Data: @Query with JOIN FETCH`},
+{h:`Transaction isolation levels?`,b:`READ_UNCOMMITTED: dirty reads. READ_COMMITTED: no dirty reads (Postgres default). REPEATABLE_READ: no phantom reads (MySQL default). SERIALIZABLE: full isolation, slowest`},
+{h:`Window functions?`,b:`ROW_NUMBER(), RANK(), DENSE_RANK(), LAG(), LEAD(), SUM() OVER(). Partitions: PARTITION BY dept ORDER BY salary. No GROUP BY needed!`}
 ]}
 ]},
 {id:`lesson-9`,title:`System Design Numbers`,blocks:[
 {t:`cards`,items:[
-{front:`Latency numbers?`,back:`L1 cache: 0.5ns. RAM: 100ns. SSD read: 150μs. HDD seek: 10ms. Network roundtrip same DC: 0.5ms. Cross-continent: 150ms`},
-{front:`Throughput estimates?`,back:`Single server: 10K-50K RPS. Redis: 100K+ RPS. Kafka: 1M+ msgs/sec per broker. MySQL: 1K-10K QPS`},
-{front:`CAP theorem?`,back:`Pick 2 of 3: Consistency, Availability, Partition tolerance. P is unavoidable in distributed systems → choose CP (banks) or AP (social media). PACELC extends: if no Partition, choose Latency vs Consistency`},
-{front:`Load balancing algorithms?`,back:`Round Robin, Weighted RR, Least Connections, IP Hash (sticky sessions), Consistent Hashing (caching). L4 (transport) vs L7 (application) load balancers`},
-{front:`Caching strategies?`,back:`Cache-aside: app checks cache → miss → DB → write to cache. Write-through: write cache + DB together. Write-behind: write cache, async DB. TTL-based eviction`},
-{front:`Database scaling?`,back:`Vertical: bigger machine (limit exists). Horizontal: sharding (by user_id, geography). Read replicas: writes to master, reads from replicas. Eventual consistency tradeoff`}
+{h:`Latency numbers?`,b:`L1 cache: 0.5ns. RAM: 100ns. SSD read: 150μs. HDD seek: 10ms. Network roundtrip same DC: 0.5ms. Cross-continent: 150ms`},
+{h:`Throughput estimates?`,b:`Single server: 10K-50K RPS. Redis: 100K+ RPS. Kafka: 1M+ msgs/sec per broker. MySQL: 1K-10K QPS`},
+{h:`CAP theorem?`,b:`Pick 2 of 3: Consistency, Availability, Partition tolerance. P is unavoidable in distributed systems → choose CP (banks) or AP (social media). PACELC extends: if no Partition, choose Latency vs Consistency`},
+{h:`Load balancing algorithms?`,b:`Round Robin, Weighted RR, Least Connections, IP Hash (sticky sessions), Consistent Hashing (caching). L4 (transport) vs L7 (application) load balancers`},
+{h:`Caching strategies?`,b:`Cache-aside: app checks cache → miss → DB → write to cache. Write-through: write cache + DB together. Write-behind: write cache, async DB. TTL-based eviction`},
+{h:`Database scaling?`,b:`Vertical: bigger machine (limit exists). Horizontal: sharding (by user_id, geography). Read replicas: writes to master, reads from replicas. Eventual consistency tradeoff`}
 ]}
 ]},
 {id:`lesson-10`,title:`Docker & Kubernetes`,blocks:[
 {t:`cards`,items:[
-{front:`Docker layer caching?`,back:`Each instruction = layer. Order matters: COPY requirements.txt first → RUN pip install → COPY . (code changes don't bust dependency cache)`},
-{front:`Pod vs Container?`,back:`Pod = smallest K8s unit. Contains 1+ containers sharing network namespace (localhost) and volumes. Sidecar pattern: main + log collector in same pod`},
-{front:`Deployment vs StatefulSet?`,back:`Deployment: stateless apps, random pod names, interchangeable. StatefulSet: stable network IDs (web-0, web-1), ordered start/stop, persistent volumes. Use for databases`},
-{front:`K8s Service types?`,back:`ClusterIP: internal only (default). NodePort: external on each node's port. LoadBalancer: cloud provider LB. Ingress: HTTP routing, TLS termination, path-based routing`},
-{front:`Liveness vs Readiness probes?`,back:`Liveness: is container alive? Fail → restart. Readiness: can it serve traffic? Fail → remove from service. Startup: for slow-starting apps, delays other probes`},
-{front:`ConfigMap vs Secret?`,back:`ConfigMap: non-sensitive config (env vars, files). Secret: sensitive data (base64 encoded, not encrypted by default!). Both mounted as env vars or volumes`}
+{h:`Docker layer caching?`,b:`Each instruction = layer. Order matters: COPY requirements.txt first → RUN pip install → COPY . (code changes don't bust dependency cache)`},
+{h:`Pod vs Container?`,b:`Pod = smallest K8s unit. Contains 1+ containers sharing network namespace (localhost) and volumes. Sidecar pattern: main + log collector in same pod`},
+{h:`Deployment vs StatefulSet?`,b:`Deployment: stateless apps, random pod names, interchangeable. StatefulSet: stable network IDs (web-0, web-1), ordered start/stop, persistent volumes. Use for databases`},
+{h:`K8s Service types?`,b:`ClusterIP: internal only (default). NodePort: external on each node's port. LoadBalancer: cloud provider LB. Ingress: HTTP routing, TLS termination, path-based routing`},
+{h:`Liveness vs Readiness probes?`,b:`Liveness: is container alive? Fail → restart. Readiness: can it serve traffic? Fail → remove from service. Startup: for slow-starting apps, delays other probes`},
+{h:`ConfigMap vs Secret?`,b:`ConfigMap: non-sensitive config (env vars, files). Secret: sensitive data (base64 encoded, not encrypted by default!). Both mounted as env vars or volumes`}
 ]}
 ]},
 {id:`lesson-11`,title:`Security Essentials`,blocks:[
 {t:`cards`,items:[
-{front:`JWT structure?`,back:`Header.Payload.Signature (Base64). Header: alg+typ. Payload: claims (sub, exp, iat, custom). Signature: HMAC or RSA. Stateless — server doesn't store sessions`},
-{front:`OAuth2 flows?`,back:`Authorization Code: web apps (most secure, uses back-channel). PKCE: SPAs/mobile (code_verifier + code_challenge). Client Credentials: machine-to-machine. Never use Implicit Flow`},
-{front:`CORS purpose?`,back:`Browser blocks cross-origin requests by default. Server must send Access-Control-Allow-Origin. Preflight: OPTIONS request for non-simple methods. @CrossOrigin in Spring`},
-{front:`CSRF attack?`,back:`Attacker tricks authenticated user into submitting a form to your site. Prevention: CSRF token (Synchronizer Token Pattern) or SameSite cookie attribute. Stateless APIs with JWT are immune`},
-{front:`Password storage?`,back:`NEVER plaintext or MD5/SHA. Use BCrypt (default in Spring Security), SCrypt, or Argon2. Adaptive: increase work factor over time. Salt is built into BCrypt output`},
-{front:`RBAC vs ABAC?`,back:`RBAC: role-based (ADMIN, USER). Simple but coarse. ABAC: attribute-based (department=engineering AND level>=senior). Fine-grained, supports dynamic policies`}
+{h:`JWT structure?`,b:`Header.Payload.Signature (Base64). Header: alg+typ. Payload: claims (sub, exp, iat, custom). Signature: HMAC or RSA. Stateless — server doesn't store sessions`},
+{h:`OAuth2 flows?`,b:`Authorization Code: web apps (most secure, uses back-channel). PKCE: SPAs/mobile (code_verifier + code_challenge). Client Credentials: machine-to-machine. Never use Implicit Flow`},
+{h:`CORS purpose?`,b:`Browser blocks cross-origin requests by default. Server must send Access-Control-Allow-Origin. Preflight: OPTIONS request for non-simple methods. @CrossOrigin in Spring`},
+{h:`CSRF attack?`,b:`Attacker tricks authenticated user into submitting a form to your site. Prevention: CSRF token (Synchronizer Token Pattern) or SameSite cookie attribute. Stateless APIs with JWT are immune`},
+{h:`Password storage?`,b:`NEVER plaintext or MD5/SHA. Use BCrypt (default in Spring Security), SCrypt, or Argon2. Adaptive: increase work factor over time. Salt is built into BCrypt output`},
+{h:`RBAC vs ABAC?`,b:`RBAC: role-based (ADMIN, USER). Simple but coarse. ABAC: attribute-based (department=engineering AND level>=senior). Fine-grained, supports dynamic policies`}
 ]}
 ]},
 {id:`lesson-12`,title:`Design Patterns`,blocks:[
 {t:`cards`,items:[
-{front:`Singleton: thread-safe?`,back:`Double-checked locking (volatile + synchronized). Enum singleton (best): INSTANCE. Bill Pugh: static inner class loaded on first use`},
-{front:`Strategy pattern?`,back:`Define a family of algorithms, encapsulate each, make interchangeable. Example: sorting strategies, payment methods. Eliminate if-else chains. Use when behavior varies at runtime`},
-{front:`Observer pattern?`,back:`One-to-many dependency. Subject notifies observers of state changes. Java: PropertyChangeListener. Spring: ApplicationEventPublisher + @EventListener`},
-{front:`Factory vs Abstract Factory?`,back:`Factory Method: single product, subclass decides. Abstract Factory: family of related products. Example: UIFactory → WindowsButton + WindowsCheckbox vs MacButton + MacCheckbox`},
-{front:`Builder pattern when?`,back:`Many constructor parameters (4+), optional fields, immutable objects. Lombok @Builder. Avoids telescoping constructor anti-pattern. Fluent API: .name("x").age(25).build()`},
-{front:`Decorator pattern?`,back:`Add behavior dynamically without subclassing. Wraps original. Java I/O: BufferedReader(new FileReader(file)). Spring: HandlerInterceptor chain`},
-{front:`Circuit Breaker (resilience)?`,back:`Not just a design pattern — a resilience pattern. Closed→Open→Half-Open. Prevents cascading failures. Resilience4j in Spring. Similar to a real electrical circuit breaker`}
+{h:`Singleton: thread-safe?`,b:`Double-checked locking (volatile + synchronized). Enum singleton (best): INSTANCE. Bill Pugh: static inner class loaded on first use`},
+{h:`Strategy pattern?`,b:`Define a family of algorithms, encapsulate each, make interchangeable. Example: sorting strategies, payment methods. Eliminate if-else chains. Use when behavior varies at runtime`},
+{h:`Observer pattern?`,b:`One-to-many dependency. Subject notifies observers of state changes. Java: PropertyChangeListener. Spring: ApplicationEventPublisher + @EventListener`},
+{h:`Factory vs Abstract Factory?`,b:`Factory Method: single product, subclass decides. Abstract Factory: family of related products. Example: UIFactory → WindowsButton + WindowsCheckbox vs MacButton + MacCheckbox`},
+{h:`Builder pattern when?`,b:`Many constructor parameters (4+), optional fields, immutable objects. Lombok @Builder. Avoids telescoping constructor anti-pattern. Fluent API: .name("x").age(25).build()`},
+{h:`Decorator pattern?`,b:`Add behavior dynamically without subclassing. Wraps original. Java I/O: BufferedReader(new FileReader(file)). Spring: HandlerInterceptor chain`},
+{h:`Circuit Breaker (resilience)?`,b:`Not just a design pattern — a resilience pattern. Closed→Open→Half-Open. Prevents cascading failures. Resilience4j in Spring. Similar to a real electrical circuit breaker`}
 ]}
 ]},
 {id:`lesson-13`,title:`Testing Quick Ref`,blocks:[
 {t:`cards`,items:[
-{front:`@MockBean vs @Mock?`,back:`@MockBean: Spring context, replaces bean in ApplicationContext. @Mock (Mockito): plain unit test, no Spring. @MockBean is slower — use @Mock when possible`},
-{front:`Test slice annotations?`,back:`@WebMvcTest: controllers only. @DataJpaTest: repositories + embedded DB. @WebFluxTest: reactive controllers. @JsonTest: JSON serialization. Each loads only relevant beans`},
-{front:`TestContainers?`,back:`Real Docker containers for integration tests. @Container + @Testcontainers. PostgreSQL, Redis, Kafka. Shared container: static field + @Container. Slower but realistic`},
-{front:`TDD cycle?`,back:`Red: write failing test. Green: minimal code to pass. Refactor: clean up. Keep cycles short (minutes). Outside-in: start from acceptance test, drill into unit tests`},
-{front:`Mockito verify?`,back:`verify(service).save(any()): was it called? verify(service, times(2)).save(any()): exactly 2 times. verify(service, never()).delete(any()): never called`},
-{front:`Test coverage myth?`,back:`100% coverage ≠ bug-free. Test behavior, not implementation. Focus on: edge cases, error paths, business logic. Mutation testing (PIT) tests your tests' quality`}
+{h:`@MockBean vs @Mock?`,b:`@MockBean: Spring context, replaces bean in ApplicationContext. @Mock (Mockito): plain unit test, no Spring. @MockBean is slower — use @Mock when possible`},
+{h:`Test slice annotations?`,b:`@WebMvcTest: controllers only. @DataJpaTest: repositories + embedded DB. @WebFluxTest: reactive controllers. @JsonTest: JSON serialization. Each loads only relevant beans`},
+{h:`TestContainers?`,b:`Real Docker containers for integration tests. @Container + @Testcontainers. PostgreSQL, Redis, Kafka. Shared container: static field + @Container. Slower but realistic`},
+{h:`TDD cycle?`,b:`Red: write failing test. Green: minimal code to pass. Refactor: clean up. Keep cycles short (minutes). Outside-in: start from acceptance test, drill into unit tests`},
+{h:`Mockito verify?`,b:`verify(service).save(any()): was it called? verify(service, times(2)).save(any()): exactly 2 times. verify(service, never()).delete(any()): never called`},
+{h:`Test coverage myth?`,b:`100% coverage ≠ bug-free. Test behavior, not implementation. Focus on: edge cases, error paths, business logic. Mutation testing (PIT) tests your tests' quality`}
 ]}
 ]},
 {id:`lesson-14`,title:`Kafka & Messaging`,blocks:[
 {t:`cards`,items:[
-{front:`Topic vs Partition?`,back:`Topic: logical channel (orders). Partition: physical split for parallelism. Messages in partition are ordered. Key determines partition (hash). Consumer per partition for ordering`},
-{front:`Consumer group?`,back:`Multiple consumers in a group share partitions (each partition → one consumer). Different groups get all messages (pub-sub). Rebalancing on consumer add/remove`},
-{front:`At-least-once vs exactly-once?`,back:`At-least-once: ack after processing (may duplicate). At-most-once: ack before processing (may lose). Exactly-once: idempotent producer + transactional consumer (Kafka 0.11+)`},
-{front:`Kafka vs RabbitMQ?`,back:`Kafka: high throughput, log-based, replay possible, good for event streaming. RabbitMQ: traditional message broker, flexible routing, simpler, good for task queues`},
-{front:`Dead letter queue?`,back:`Messages that fail processing N times → DLQ for investigation. Spring Kafka: DefaultErrorHandler with DeadLetterPublishingRecoverer. Set max retries + backoff`}
+{h:`Topic vs Partition?`,b:`Topic: logical channel (orders). Partition: physical split for parallelism. Messages in partition are ordered. Key determines partition (hash). Consumer per partition for ordering`},
+{h:`Consumer group?`,b:`Multiple consumers in a group share partitions (each partition → one consumer). Different groups get all messages (pub-sub). Rebalancing on consumer add/remove`},
+{h:`At-least-once vs exactly-once?`,b:`At-least-once: ack after processing (may duplicate). At-most-once: ack before processing (may lose). Exactly-once: idempotent producer + transactional consumer (Kafka 0.11+)`},
+{h:`Kafka vs RabbitMQ?`,b:`Kafka: high throughput, log-based, replay possible, good for event streaming. RabbitMQ: traditional message broker, flexible routing, simpler, good for task queues`},
+{h:`Dead letter queue?`,b:`Messages that fail processing N times → DLQ for investigation. Spring Kafka: DefaultErrorHandler with DeadLetterPublishingRecoverer. Set max retries + backoff`}
 ]}
 ]},
 {id:`lesson-15`,title:`Behavioral STAR Formula`,blocks:[
 {t:`cards`,items:[
-{front:`STAR format?`,back:`Situation: context. Task: your responsibility. Action: what YOU did (not the team). Result: measurable outcome. Keep answers 2-3 minutes`},
-{front:`"Tell me about yourself"?`,back:`Present → Past → Future. Current role + key achievement → relevant experience → why this role interests you. 90 seconds max. Tailor to the job`},
-{front:`"Biggest weakness"?`,back:`Pick a real but non-critical weakness. Show self-awareness + active improvement. Example: "I used to over-engineer solutions. Now I timebox design and get feedback early"`},
-{front:`Conflict resolution?`,back:`Always show: listen first, understand their perspective, find common ground, focus on the problem not the person. Never badmouth previous colleagues or companies`},
-{front:`"Why should we hire you?"?`,back:`Match your top 3 strengths to their top 3 needs. Use specific examples. Show enthusiasm + cultural fit. End with what unique value you bring`},
-{front:`Questions to ask interviewer?`,back:`What does a typical day look like? What's the biggest challenge the team faces? How do you measure success in this role? What's the tech stack evolution plan?`}
+{h:`STAR format?`,b:`Situation: context. Task: your responsibility. Action: what YOU did (not the team). Result: measurable outcome. Keep answers 2-3 minutes`},
+{h:`"Tell me about yourself"?`,b:`Present → Past → Future. Current role + key achievement → relevant experience → why this role interests you. 90 seconds max. Tailor to the job`},
+{h:`"Biggest weakness"?`,b:`Pick a real but non-critical weakness. Show self-awareness + active improvement. Example: "I used to over-engineer solutions. Now I timebox design and get feedback early"`},
+{h:`Conflict resolution?`,b:`Always show: listen first, understand their perspective, find common ground, focus on the problem not the person. Never badmouth previous colleagues or companies`},
+{h:`"Why should we hire you?"?`,b:`Match your top 3 strengths to their top 3 needs. Use specific examples. Show enthusiasm + cultural fit. End with what unique value you bring`},
+{h:`Questions to ask interviewer?`,b:`What does a typical day look like? What's the biggest challenge the team faces? How do you measure success in this role? What's the tech stack evolution plan?`}
 ]}
 ]}
 ];
